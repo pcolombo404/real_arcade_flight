@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "youandme-b3b4c"
+  },
+  "targets": {
+    "youandme-b3b4c": {
+      "hosting": {
+        "gioco": ["tuijo-gioco"]
+      }
+    }
+  }
+}

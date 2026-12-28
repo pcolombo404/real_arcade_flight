@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><body style="margin:0"><script src="three.js"></script><script src="kitP3.js"></script><script src="kittex3.js"></script><script>
+const col=c=>new THREE.Color(c).convertSRGBToLinear();const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(1200,700);ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.0;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(ren.domElement);
+const sc=new THREE.Scene();const h2=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
+</script><script src="kit_runtime3.js"></script><script>
+// cielo
+const cielo=(()=>{const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,256);q.addColorStop(0,'#2f5fae');q.addColorStop(.55,'#7ea4d8');q.addColorStop(1,'#d9e3ee');g.fillStyle=q;g.fillRect(0,0,2,256);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
+sc.background=cielo;
+{const es=new THREE.Scene();const m=new THREE.Mesh(new THREE.SphereGeometry(100,32,16),new THREE.MeshBasicMaterial({map:cielo,side:THREE.BackSide}));es.add(m);const gr=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({color:0x3a3c40}));gr.rotation.x=-Math.PI/2;gr.position.y=-2;es.add(gr);
+ const pm=new THREE.PMREMGenerator(ren);sc.environment=pm.fromScene(es,.02).texture}
+for(const m of KMATV.flat())if(m.isMeshStandardMaterial)m.envMapIntensity=.9;
+sc.add(new THREE.HemisphereLight(col(0xbcd2f5),col(0x4a4640),.55));const sun=new THREE.DirectionalLight(col(0xfff1dc),2.6);sun.position.set(-120,140,-60);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const k=sun.shadow.camera;k.left=k.bottom=-120;k.right=k.top=120;k.far=600;sun.shadow.bias=-.0005;sun.shadow.normalBias=.05;sc.add(sun);sc.add(sun.target);sun.target.position.set(0,0,40);
+sc.fog=new THREE.Fog(col(0xc4d2e4),120,600);
+const cam=new THREE.PerspectiveCamera(50,1200/700,.5,2000);
+const out={},cores=[];
+// lato destro del viale (x>10): palazzi già montati del kit e qualcuno fatto coi pezzi, uno accanto all'altro
+const S1=1;let z=-30;const pre={Building_Large_2:[20.64,-9.32,16.64],Building_Medium_2_001:[15.06,-7.53,13.06],Building_Small_1:[12.46,-7.23,14.54]};
+const fila=(side,list)=>{let z=-30;for(const it of list){if(pre[it]){const [w,mn]=pre[it];const cz=z-mn*S1;// centro lungo z dell'origine
+   kitPezzo(out,it,side*20,0,z+(-mn)*S1,-side,0,S1,S1,S1);z+=w*S1+.3}else{const [f,W,H,D]=it;const x0=side*20,x1=side*(11+D);kitPalazzo(out,FAM[f],[[Math.min(x0,x1),Math.max(x0,x1),0,H,z,z+W]],Math.floor(h2(z,side)*4),[side<0?false:true,side<0,true,true]);cores.push([[Math.min(x0,x1),Math.max(x0,x1),0,H,z,z+W],FAM[f].nucleo]);z+=W+.3}}};
+fila(1,['Building_Small_1',['loft',24,36,22],'Building_Large_2','Building_Medium_2_001',['crema',20,42,20],'Building_Small_1','Building_Large_2']);
+fila(-1,['Building_Medium_2_001','Building_Large_2',['mattone',18,30,18],'Building_Small_1','Building_Medium_2_001',['loft',22,33,20]]);
+let tri=0;for(const nm in out){const a=out[nm],c=a.length/16,[g0,mt]=kSpl(nm),g=kitGeo(g0),im=new THREE.InstancedMesh(g,mt,c);for(let i=0;i<c;i++)im.setMatrixAt(i,new THREE.Matrix4().fromArray(a,i*16));im.castShadow=im.receiveShadow=true;sc.add(im);tri+=c*g.index.count/3}
+for(const [[x0,x1,y0,y1,z0,z1],c] of cores){const i=.25,m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0-2*i,y1-y0,z1-z0-2*i),new THREE.MeshStandardMaterial({color:col(c),roughness:.9}));m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.castShadow=m.receiveShadow=true;sc.add(m)}
+// strada, marciapiedi, strisce
+const st=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({color:col(0x2a2c30),roughness:.9}));st.rotation.x=-Math.PI/2;st.receiveShadow=true;sc.add(st);
+for(const s of [-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(5,.25,400),new THREE.MeshStandardMaterial({map:KTEX.conc,color:col(0xa8a8a4),roughness:.85}));m.position.set(s*17.5,.12,120);m.receiveShadow=true;sc.add(m)}
+for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.5),new THREE.MeshStandardMaterial({color:col(0xe8e8e2),roughness:.7}));m.rotation.x=-Math.PI/2;m.position.set(-14+i*4,.02,-36);m.rotation.z=Math.PI/2;sc.add(m)}
+// alberi: tronco chiaro e chioma a grappoli
+{const tr=new THREE.MeshStandardMaterial({color:col(0x4a3f33),roughness:.9}),fo=new THREE.MeshStandardMaterial({color:col(0x3f5a2a),roughness:.8});
+ for(const s of [-1,1])for(let z=-28;z<160;z+=9+h2(z,s)*5){const q=.7+h2(z,s+5)*.5;const g=new THREE.Group(),t=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,4,6),tr);t.position.y=2;t.castShadow=true;g.add(t);
+  for(let i=0;i<14;i++){const r=(.6+h2(z+i,s)*.8)*q,b=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),fo);b.position.set((h2(i,z)-.5)*3.4*q,(4.2+h2(i+3,z)*3)*q,(h2(i+7,z)-.5)*3.4*q);b.castShadow=true;g.add(b)}g.position.set(s*16.6,0,z);sc.add(g)}}
+window.vista=(x,y,z,tx,ty,tz)=>{cam.position.set(x,y,z);cam.lookAt(tx,ty,tz);ren.render(sc,cam)};window.info=[tri];
+</script></body></html>

@@ -1,0 +1,36 @@
+<style>
+:root{color-scheme:light;--ink:#14202b;--card:#fbf6e9;--red:#c92a1e}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#cdd8e2;color:var(--ink);font:500 16px/1.3 "Barlow Semi Condensed","Arial Narrow",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.p{position:absolute;background:rgba(16,22,30,.56);color:#f6f0e4;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+#vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(12,8,4,.5) 100%)}
+#dati{top:16px;left:16px;display:flex;gap:22px;padding:8px 16px}
+#dati b{font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;display:inline-block;min-width:1.9em;text-align:right}
+#spruzzo{position:absolute;inset:0;background:#dceef5;opacity:0;pointer-events:none}
+#liv{top:16px;left:50%;transform:translateX(-50%);font:700 20px Cinzel,Georgia,serif;padding:8px 18px;white-space:nowrap}
+#vento{top:76px;left:16px;background:var(--red);color:#fff;font-weight:700;padding:8px 14px}
+#cl{left:16px;bottom:16px}
+#pad{width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.12);position:relative;cursor:grab;touch-action:none}
+#pad:before,#pad:after{content:"";position:absolute;background:rgba(255,255,255,.35)}
+#pad:before{left:50%;top:10px;bottom:10px;width:1px}#pad:after{top:50%;left:10px;right:10px;height:1px}
+#pomo{position:absolute;z-index:1;left:50%;top:50%;width:36px;height:36px;margin:-18px;border-radius:50%;background:var(--red);border:3px solid #fff}
+.t{text-align:center;margin-top:8px}
+#pd{right:16px;bottom:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pd button{font:inherit;font-weight:700;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:9px;min-height:52px;min-width:66px;padding:0 10px;cursor:pointer;touch-action:none}
+#pd button.on{background:var(--red)}button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#pd .t{grid-column:1/3;margin:0}
+#msg{max-height:calc(100% - 32px);overflow:auto;left:50%;top:42%;transform:translate(-50%,-50%);width:min(400px,calc(100% - 32px));padding:20px 24px}
+#msg h1{margin:0 0 12px;font:700 30px/1.1 Cinzel,Georgia,serif}#msg p{margin:7px 0;font-size:18px}
+kbd{font:inherit;font-weight:700;background:rgba(255,255,255,.2);color:#fff;border-radius:5px;padding:1px 8px}
+[hidden]{display:none!important}
+#bianco{position:absolute;inset:0;background:#f4f6f8;opacity:0;pointer-events:none}
+#imp{top:16px;right:16px;width:52px;height:52px;padding:0;font-size:28px;line-height:1;color:#fff;cursor:pointer}
+#menu{z-index:3;max-height:calc(100% - 24px);overflow:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 32px));padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+#menu h2{margin:0;font:700 26px Cinzel,Georgia,serif}#menu p{margin:0 0 6px}
+#menu button{font:inherit;font-weight:700;font-size:18px;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:9px;min-height:46px;cursor:pointer;text-align:left;padding:0 14px}
+#menu button:hover{background:var(--red)}#menu h3{margin:8px 0 0;font:700 18px Cinzel,Georgia,serif}#hangar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}#hangar button{text-align:center;padding:6px 4px;font-size:16px}#hangar button.on{background:var(--red)}#hangar i{display:block;width:22px;height:22px;margin:0 auto 3px;border-radius:50%;border:2px solid #fff}
+#menu #chiudi{background:var(--red);text-align:center}
+@media(max-height:560px){#msg{top:16px;transform:translateX(-50%)}#pad{width:104px;height:104px}}
+</style>

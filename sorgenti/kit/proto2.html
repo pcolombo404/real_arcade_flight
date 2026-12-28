@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><body style="margin:0"><script src="three.js"></script><script src="kit3.js"></script><script src="kittex3.js"></script><script>
+const col=c=>new THREE.Color(c).convertSRGBToLinear();const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(1000,620);ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.1;document.body.appendChild(ren.domElement);
+const sc=new THREE.Scene();const h2=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
+</script><script src="kit_runtime3.js"></script><script>
+{const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,256);q.addColorStop(0,'#3f6fb8');q.addColorStop(.6,'#8fb0dc');q.addColorStop(1,'#d8e2ee');g.fillStyle=q;g.fillRect(0,0,2,256);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;sc.background=t}
+sc.add(new THREE.HemisphereLight(col(0xc8dcff),col(0x5a554e),1.0));const sun=new THREE.DirectionalLight(col(0xfff2e0),2.4);sun.position.set(-200,300,-150);sc.add(sun);sc.fog=new THREE.Fog(col(0xb8c8de),200,900);
+const cam=new THREE.PerspectiveCamera(55,1000/620,1,4000);
+const out={},cores=[];const B=(f,boxes,r)=>{kitPalazzo(out,FAM[f],boxes,r);for(const b of boxes)cores.push([b,FAM[f].nucleo])};
+B('loft',[[0,40,0,60,0,40]],0);B('crema',[[0,36,0,72,44,80]],0);B('mattone',[[0,40,0,54,84,118]],1);B('vetro',[[0,40,0,90,122,160]],0);B('mattone',[[0,40,0,48,164,200]],3);
+B('crema',[[44,84,0,66,0,40]],0);B('mattone',[[-60,-24,0,60,-50,-14]],2);B('mattone',[[-60,-24,0,48,0,40]],0);B('loft',[[-60,-24,0,72,44,84]],0);B('crema',[[-60,-24,0,54,88,124]],0);
+let tri=0;for(const nm in out){const a=out[nm],c=a.length/16,[g0,mt]=kSpl(nm),g=kitGeo(g0),im=new THREE.InstancedMesh(g,mt,c);for(let i=0;i<c;i++){im.setMatrixAt(i,new THREE.Matrix4().fromArray(a,i*16))}sc.add(im);tri+=c*g.index.count/3}
+for(const [[x0,x1,y0,y1,z0,z1],c] of cores){const i=.5,m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0-2*i,y1-y0,z1-z0-2*i),new THREE.MeshStandardMaterial({color:col(c),roughness:.9}));m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);sc.add(m)}
+const as=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({color:col(0x2e3033),roughness:.95}));as.rotation.x=-Math.PI/2;sc.add(as);
+for(const [x0,x1,z0,z1] of [[-6,0,-60,210],[-24,-18,-60,210]]){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,.3,z1-z0),new THREE.MeshStandardMaterial({color:col(0x9a9a96),roughness:.9}));m.position.set((x0+x1)/2,.15,(z0+z1)/2);sc.add(m)}
+window.vista=(x,y,z,tx,ty,tz)=>{cam.position.set(x,y,z);cam.lookAt(tx,ty,tz);ren.render(sc,cam)};window.info=[tri];
+</script></body></html>

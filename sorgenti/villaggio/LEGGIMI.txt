@@ -1,0 +1,8 @@
+Villaggio del mago (2026-12-26). È DENTRO il gioco: dopo l'atterraggio arriva il mago; anche dalle Impostazioni, "Villaggio del mago".
+Il villaggio si cambia QUI (non in game.js, dove è un blocco tra due righe-segno "VILLAGGIO DEL MAGO"):
+- med.js = pezzi del Medieval Village MegaKit (Quaternius, CC0), da esporta_med.py <cartella glTF del kit> med.js
+- med_runtime.js = materiali e pezzi; villaggio.js = pianta (vicoli, piazze), case, case da attraversare, voltone, mago; gioco.js = intro del mago, volo, urti, telecamera
+- innesta_villaggio.py mette il blocco in game.js e gli agganci (vittoria, parti, giro, vai, Impostazioni). Si può rilanciare.
+- costruisci_gioco.sh <cartella di lavoro> = game.js+head.html del gioco + villaggio -> illustra_gioco.py -> innesta_cloche.py (serve fredoka.woff2 nella cartella di lavoro, si estrae dal gioco)
+- Prova a parte: build.sh (con aereo_steam.js e avvio_prova.js, serve three.js accanto) -> villaggio.html; ?auto=1 pilota automatico.
+- prima-del-villaggio/ = game.js, head.html e gioco-aereo.html com'erano prima (2026-12-26 00:25, con lo schermo intero).

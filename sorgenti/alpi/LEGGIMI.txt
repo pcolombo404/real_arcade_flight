@@ -1,0 +1,40 @@
+Missione in montagna (le Alpi), 2026-12-26. È DENTRO il gioco: parte dopo l'atterraggio (al posto del villaggio, che ora è un extra);
+anche dalle Impostazioni, "Alpi (seconda missione)".
+Si cambia QUI, non in game.js (dove è un blocco tra due righe-segno "MISSIONE IN MONTAGNA", messo da innesta_alpi.py):
+- alpi_scena.js = la valle (quota, fondo, larghezza, pareti), gli ostacoli, gli urti (cosa/cosaSeg) e le parti che si muovono (ANIMA).
+  In fondo RIPARTI (dove si riparte dopo uno schianto) e LINEA (una linea che passa tutti gli ostacoli, per le prove).
+- alpi_volo.js = il volo (stesse formule e costanti del gioco), bufera, vento sopra le creste, acqua della diga, aria sottile,
+  vento di traverso e atterraggio sulla pista del rifugio, telecamera, messaggi, inizio e fine.
+- innesta_alpi.py = mette il blocco in game.js e gli agganci (vittoria, parti, giro, vai('alpi'), Impostazioni). Si può rilanciare.
+- costruisci_gioco.sh <cartella di lavoro> = game.js+head.html del gioco + villaggio + montagna -> illustra_gioco.py -> innesta_cloche.py
+  (serve fredoka.woff2 nella cartella di lavoro: si estrae dal gioco). Poi copiare gioco-aereo.html e cloche.html in gioco-aereo/.
+- scena.js, foto.js, build.sh, aereo_steam.js = le scene di prova delle proposte (foto in ../foto/).
+- ../prima-della-montagna/ = game.js, head.html e gioco-aereo.html com'erano prima (2026-12-26 mattina, villaggio già tra gli extra).
+Prove fatte con Playwright: la LINEA passa dall'inizio alla pista senza urti; volo a mani libere dritto a 216 km/h;
+atterraggio dritto riuscito, di traverso respinto; col vento sulla pista a mani libere si scarroccia di ~20 m in 9 s.
+Correzioni di paolo (2026-12-26 sera): trampolino che attraversa tutta la valle (cavalletti ogni ~22 m, 3 sciatori);
+al posto della funivia 7 seggiovie a quote diverse (seggiole urtate con una funzione in FUN, FUN.ferme=true le spegne per le prove);
+galleria alta 34 m e valanga che riempie tutta la valle fino a GA.cima (85% della parete): si urta solo dove si vede la neve;
+frana: i sassi partono dal mucchio sulla cengia a destra, con gli stambecchi che li spingono. Copia di prima in ../prima-delle-correzioni/.
+Seconde correzioni di paolo (2026-12-26 sera): seggiovie solo 2 (z -900 e -1100), piloni ogni 40 m, seggiole larghe 9 m ogni 40 m;
+valanga fatta di ~760 blocchi di neve e sassi (InstancedMesh) davanti alla massa; galleria larga 44 e alta 48 (GA.W, GA.H);
+la grotta saliva di 26 gradi e l'aereo ne tiene ~7: ora il pianoro è a quota 90 (FONDO), salita di 5 gradi.
+RIFACIMENTO (2026-12-26 sera, dopo la review chiesta da paolo; copia di prima in ../prima-del-rifacimento/):
+- gola stretta (LARG 36-72 m di mezza larghezza), pareti ripide, roccia blu-viola con fasce ruggine, prato scuro, alberi e sassi anche sul fondo;
+- CIELO = quota (dal fondo) sopra cui tira il vento: gli ostacoli arrivano fin lì, non si passa sopra a tutto;
+- CURVE (quanto serpeggia: cv = CURVE * seni, raggio minimo ~420 m; i passaggi nella tabella devono essere lunghi, sennò nasce una curva troppo stretta),
+  FONDO (salite al massimo ~7 gradi, discese fino a 13), BIVI (due: z 1170..760 e sul lago -2490..-2845; sb(z) = scarto dei rami, dist(x,z) = distanza dal ramo più vicino);
+- tratto nuovo all'inizio: si parte da INIZIO=1700, percorso ~7,9 km; seggiovie a tre piani in tre gruppi (LIN), ponti tibetani in due gruppi da tre (quota dal fondo),
+  viadotto alto 104, galleria i cui pezzi seguono la curva, pista scura con bordi arancioni e portali, rifugio grande il doppio.
+Prove: LINEA senza urti; pilota automatico semplice (tasti veri, /tmp) regge curve e salite con scarto 14-20 m dal centro, velocità minima ~180 km/h;
+non regge la discesa in curva verso la diga (z -1900..-2250): da far provare a paolo.
+CORREZIONI DOPO LA PROVA DI PAOLO (2026-12-26, ore 20; copia di prima in ../prima-delle-correzioni-2/):
+- INVERNO (lo vuole paolo, niente viola): neve sul fondo e sulle cenge, roccia grigia, abeti con la punta bianca, torrente ghiacciato, tetti bianchi.
+- Bivi: erano impossibili perché i rami si aprivano in 200 m insieme alla curva (pendenza laterale ~1,1). Ora lunghi 700 m, S=70, nel primo tratto
+  si curva meno (CURVE .45), pendenza laterale massima dei rami ~0,55; scoglio in mezzo fatto con "isola" in quota(); dentro solo 2 guglie o 2 muri.
+- Partenza a INIZIO=3700, percorso ~10 km. FONDO arrotondato (lerpTab) fino a z=-4450: dosso grande 90 m (z 2150), dosso 50 m (z -300), dosso delle aquile 70 m (z -3570).
+- Curve: 115*sin((z+456)/250): raggio ~540 m; la fase 456 mette la diga dove la valle non è di sbieco.
+- BUFERE con f (forza): vento leggero (.5) alle guglie (1600), alle seggiovie (505, -915) e al trampolino (-650).
+- Atterraggio: vale anche col muso girato fino a 0,7 rad (prima 0,2): paolo atterra di traverso contro il vento.
+- Guglie a zig zag a z 1750..1450. Valle più larga prima della diga (85) e ai ponti (46).
+Il pilota automatico di prova (grezzo) regge i dossi e l'ingresso nei rami dei bivi; sulle curve piene scarta fino a 90-100 m (ponti, discesa alla diga): da far provare a paolo.

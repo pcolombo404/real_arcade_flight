@@ -1,0 +1,205 @@
+// ---------- IL GIOCO: discesa, salti, rail, trick, punti ----------
+// Comandi (gli stessi della cloche del telefono):
+//  cloche a destra/sinistra = curvi (sulla neve) / giri su te stesso (in aria, col bottone sinistro)
+//  cloche avanti = ti accucci e prendi velocità (in aria, col bottone sinistro: front flip)
+//  cloche indietro = freni di traverso (in aria, col bottone sinistro: back flip)
+//  bottone destro (D, spazio) = tieni premuto per caricare, lascia per saltare
+//  bottone sinistro (A) = trick in aria; da solo, con la cloche al centro, è la presa alla tavola. Sul rail: boardslide.
+{const s=PARCHEGGIO.s,x=cx(s)+PARCHEGGIO.d,z=-s;AEREO.position.set(x,quota(x,z)+1.05,z);AEREO.rotation.y=-2.2}
+const G=9.81,AUTO=/auto=1/.test(location.search);
+const S={stato:'intro',intro:true,pausa:false,pos:V3(),psi:0,v:0,vy:0,vel:V3(),spin:0,flip:0,spinV:0,flipV:0,fakie:0,
+ aria:0,presaT:0,spin0:0,R:null,rt:0,ru:0,bal:0,slide:0,railM:0,caduta:0,tempo:0,punti:0,combo:0,comboT:0,carica:0,saltoGiu:false,
+ sx:0,sy:0,tA:false,tD:false,camDir:V3(0,0,-1),finito:false,T:0,lean:0,tocco:0,ultimo:''};
+const tasti={};const ped={a:false,d:false};let drag=null;
+// il corpo ruota attorno al baricentro (per i flip), non attorno alla tavola
+const PERNO=new THREE.Group(),DENTRO=new THREE.Group();RIDER.root.add(PERNO);PERNO.position.y=.85;PERNO.add(DENTRO);DENTRO.position.y=-.85;DENTRO.add(RIDER.tav);DENTRO.add(RIDER.corpo);
+const baseQ=new THREE.Quaternion(),tmpQ=new THREE.Quaternion(),mtx=new THREE.Matrix4();
+function basis(fwd,up){const f=fwd.clone().sub(up.clone().multiplyScalar(fwd.dot(up))).normalize(),r=f.clone().cross(up).normalize();mtx.makeBasis(r,up,f.clone().negate());return new THREE.Quaternion().setFromRotationMatrix(mtx)}
+const dirDi=psi=>V3(Math.sin(psi),0,-Math.cos(psi));
+const ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
+
+// ---------- neve sollevata ----------
+const SPR=(()=>{const N=TEL?120:220,g=new THREE.IcosahedronGeometry(.055,0),im=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:col(0xffffff),emissive:col(0x6a7590)}),N);im.frustumCulled=false;sc.add(im);
+ const P=[];for(let i=0;i<N;i++)P.push({p:V3(),v:V3(),l:0,s:1});let k=0;const o=new THREE.Object3D();
+ return {spara(p,v,n,f=1){for(let j=0;j<n;j++){const q=P[k=(k+1)%N];q.p.copy(p).add(V3((Math.random()-.5)*.4,Math.random()*.15,(Math.random()-.5)*.4));q.v.copy(v).add(V3((Math.random()-.5)*2.5*f,Math.random()*2.2*f,(Math.random()-.5)*2.5*f));q.l=.5+Math.random()*.5;q.s=.6+Math.random()*1.2}},
+  giro(dt){P.forEach((q,i)=>{if(q.l>0){q.l-=dt;q.v.y-=5*dt;q.v.multiplyScalar(1-2*dt);q.p.addScaledVector(q.v,dt)}o.position.copy(q.p);o.scale.setScalar(q.l>0?q.s*Math.min(1,q.l*2.5):0);o.rotation.set(i,i*.7,0);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.instanceMatrix.needsUpdate=true}}})();
+
+// ---------- comandi ----------
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const f=e.key.startsWith('Arrow');if(f||e.key===' ')e.preventDefault();tasti[f?e.key:e.key.toLowerCase()]=true;tasti.shift=e.shiftKey;
+ if(e.key==='Escape'){apriMenu($('menu').hidden);return}if(e.key==='Enter'&&S.intro)missione()});
+addEventListener('keyup',e=>{tasti[e.key]=tasti[e.key.toLowerCase()]=false;tasti.shift=e.shiftKey});
+addEventListener('blur',()=>{for(const k in tasti)tasti[k]=false;drag=null;ped.a=ped.d=false});
+for(const [id,k] of [['ps','a'],['pdx','d']]){const b=$(id);b.onpointerdown=e=>{e.stopPropagation();b.setPointerCapture(e.pointerId);ped[k]=true;b.classList.add('on')};b.onpointerup=b.onpointercancel=()=>{ped[k]=false;b.classList.remove('on')}}
+{const pad=$('pad'),muovi=e=>{const r=pad.getBoundingClientRect(),R=r.width/2-18;let x=(e.clientX-r.left-r.width/2)/R,y=(e.clientY-r.top-r.height/2)/R;const l=Math.max(1,Math.hypot(x,y));drag={x:x/l,y:y/l}};
+ pad.onpointerdown=e=>{e.stopPropagation();pad.setPointerCapture(e.pointerId);muovi(e)};pad.onpointermove=e=>{if(drag)muovi(e)};pad.onpointerup=pad.onpointercancel=()=>{drag=null}}
+function leggi(dt){let tx,ty,a,d;
+ if(window.prova&&prova.cmd){[tx,ty,a,d]=prova.cmd}
+ else if(AUTO){[tx,ty,a,d]=pilota()}
+ else{const fr=tasti.ArrowRight||tasti.ArrowLeft||tasti.ArrowUp||tasti.ArrowDown,an=fr?null:drag;
+  tx=an?an.x:(tasti.ArrowRight?1:0)-(tasti.ArrowLeft?1:0);ty=an?an.y:(tasti.ArrowDown?1:0)-(tasti.ArrowUp?1:0);
+  a=!!(tasti.a||ped.a||tasti.shift);d=!!(tasti.d||ped.d||tasti[' '])}
+ S.sx+=(tx-S.sx)*Math.min(1,dt*(tx?9:12));S.sy+=(ty-S.sy)*Math.min(1,dt*(ty?9:12));
+ const dGiu=d&&!S.tD,dSu=!d&&S.tD;S.tA=a;S.tD=d;return {dGiu,dSu}}
+// pilota automatico, solo per le prove (?auto=1): segue la pista, prende salti e rail, fa un trick per salto
+function prossimo(s){let m=null;for(const K of SALTI)if(!K.mini&&K.lip>s-2&&K.lip<s+90&&(!m||K.lip<m.s))m={s:K.lip,d:K.d};
+ for(const R of RAIL){const s0=-R.a.z;if(s0>s-5&&s0<s+90&&(!m||s0<m.s))m={s:s0-6,d:R.a.x-cx(-R.a.z)}}return m}
+function pilota(){const s=-S.pos.z,d=S.pos.x-cx(s);
+ if(S.stato==='rail')return [clamp(S.bal*2.5,-1,1),0,AUTO_SLIDE,false];
+ if(S.stato==='aria'){const giro=S.vel.y>-1.5;return [giro?1:0,0,giro&&S.aria<.9,false]}
+ const m=prossimo(s),dt=m?m.d:0,th=tangente(s+6)+clamp(-(d-dt)*.08,-.35,.35);
+ const spinge=m&&m.s-s<70&&S.v<17?-1:0;return [clamp(ang(th-S.psi)*3,-1,1),spinge,false,false]}
+let AUTO_SLIDE=false;
+
+// ---------- messaggi ----------
+let tTrick=0;
+function trick(nome,pt){S.combo=Math.min(5,S.combo+1);S.comboT=2.6;const g=Math.round(pt*S.combo/10)*10;S.punti+=g;S.ultimo=nome;
+ $('trN').textContent=nome;$('trP').textContent='+'+g+(S.combo>1?'  (×'+S.combo+')':'');$('trick').hidden=false;$('trick').classList.remove('vai');void $('trick').offsetWidth;$('trick').classList.add('vai');tTrick=2.2}
+function avviso(t){$('trN').textContent=t;$('trP').textContent='';$('trick').hidden=false;$('trick').classList.remove('vai');void $('trick').offsetWidth;$('trick').classList.add('vai');tTrick=1.8}
+
+// ---------- fisica ----------
+function aTerra(){const p=S.pos,s=-p.z;p.y=quota(p.x,p.z);S.vy=0;S.stato='giu'}
+function metti(s,d=0,v=6){S.pos.set(cx(s)+d,0,-s);S.psi=tangente(s);S.v=v;S.spin=S.flip=S.spinV=S.flipV=0;S.fakie=0;S.R=null;aTerra();{const [gx,gz]=pend(S.pos.x,S.pos.z),dr=dirDi(S.psi);S.vy=(gx*dr.x+gz*dr.z)*v}S.camDir.copy(dirDi(S.psi));
+ baseQ.copy(basis(dirDi(S.psi),normale(S.pos.x,S.pos.z)));piazzaCamera(1)}
+function cadi(perche){if(S.stato==='caduto')return;const prima=S.stato;S.stato='caduto';S.caduta=0;S.combo=0;S.R=null;avviso(perche);SPR.spara(S.pos,V3(0,1,0),30,1.4);
+ if(prima==='giu')S.vel.copy(dirDi(S.psi).multiplyScalar(S.v));else if(prima==='rail')S.vel.copy(S.vel.lengthSq()?S.vel:V3());S.vel.y=Math.min(0,S.vel.y)}
+function salta(forza){const n=S.stato==='rail'?V3(0,1,0):normale(S.pos.x,S.pos.z);
+ const base=S.stato==='rail'?S.R.dir.clone().multiplyScalar(S.ru):dirDi(S.psi).multiplyScalar(S.v).add(V3(0,S.vy,0));
+ S.vel.copy(base).addScaledVector(n,3+3.4*forza);if(S.stato==='rail')S.railFine();S.pos.y+=.05;S.stato='aria';S.aria=0;S.presaT=0;S.spin0=S.spin;SPR.spara(S.pos,V3(0,.5,0),10)}
+function inAria(){S.stato='aria';S.aria=0;S.presaT=0;S.spin0=S.spin}
+function prendiRail(){if(S.saltoGiu)return false;const p=S.pos,moto=S.stato==='aria'?S.vel:dirDi(S.psi).multiplyScalar(S.v);
+ for(const R of RAIL){const q=p.clone().sub(R.a),t=q.dot(R.dir)/R.len;if(t<0||t>.92)continue;const c=R.a.clone().addScaledVector(R.dir,t*R.len);
+  if(Math.hypot(p.x-c.x,p.z-c.z)>R.w+.3)continue;const dy=p.y-c.y;if(dy<-.3||dy>.45)continue;if(S.stato==='aria'&&S.vel.y>2)continue;
+  const mh=V3(moto.x,0,moto.z),vh=mh.length();if(vh<2||mh.normalize().dot(V3(R.dir.x,0,R.dir.z).normalize())<.8)continue;
+  S.stato='rail';S.R=R;S.rt=t;S.ru=Math.max(4,moto.dot(R.dir));S.bal=(Math.random()-.5)*.2;S.railM=0;S.slide=0;S.psi=Math.atan2(R.dir.x,-R.dir.z);
+  S.spin=Math.round(S.spin/Math.PI)*Math.PI;S.flip=0;SPR.spara(p,V3(0,1,0),8,.6);return true}return false}
+S.railFine=()=>{const R=S.R,m=S.railM;if(m>2){const bs=S.slideM>m*.5;trick((bs?'Boardslide':'50-50')+' sul '+(R.tipo==='box'?'box':'tubo')+' · '+m.toFixed(0)+' m',Math.round(m*(bs?45:28)))}S.R=null};
+
+function giro(dt){S.T+=dt;if(S.stato==='intro'||S.stato==='arrivo'&&S.v<.2){SPR.giro(dt);return}
+ const {dGiu,dSu}=leggi(dt),p=S.pos,s=-p.z;
+ if(S.stato!=='caduto'&&S.stato!=='arrivo')S.tempo+=dt;
+ if(S.comboT>0&&S.stato==='giu'){S.comboT-=dt;if(S.comboT<=0)S.combo=0}
+ // carica del salto: tieni premuto, lascia per saltare
+ if(dGiu&&(S.stato==='giu'||S.stato==='rail'))S.carica=.001;
+ if(S.carica>0&&S.tD)S.carica=Math.min(1,S.carica+dt/.45);
+ if(dSu&&S.carica>0){const f=S.carica;S.carica=0;if(S.stato==='giu'||S.stato==='rail'){salta(f);S.saltoGiu=true;setTimeout(()=>S.saltoGiu=false,350)}}
+ if(S.stato==='giu'||S.stato==='arrivo'){
+  const dir=dirDi(S.psi),r=V3(Math.cos(S.psi),0,Math.sin(S.psi)),[gx,gz]=pend(p.x,p.z),along=gx*dir.x+gz*dir.z,lat=gx*r.x+gz*r.z;
+  const fin=S.stato==='arrivo',acc=fin?0:Math.max(0,-S.sy),fre=fin?1:Math.max(0,S.sy);
+  let a=-G*along/Math.sqrt(1+along*along)-.035*G-(.0042-.0016*acc)*S.v*S.v;
+  if(acc>0&&S.v<9)a+=1.4*acc;                 // spinta col piede quando sei lento
+  a-=fre*(fin?7:5.5)*Math.min(1,S.v/2);if(S.v<.3&&a<0)a=0;
+  S.v=Math.max(0,S.v+a*dt);
+  const sterzo=fin?0:S.sx;S.psi+=sterzo*1.75*clamp(S.v/5,.35,1)*dt-lat*.9*clamp(S.v/6,.2,1)*dt*(1-Math.abs(sterzo)*.6);
+  if(S.v<1.2&&!fin){const giu=Math.atan2(-gx,gz);S.psi+=ang(giu-S.psi)*Math.min(1,dt*1.2)}
+  S.lean+=((sterzo*S.v/14)-S.lean)*Math.min(1,dt*6);
+  p.x+=Math.sin(S.psi)*S.v*dt;p.z-=Math.cos(S.psi)*S.v*dt;
+  // le reti ai bordi: rimbalzi verso il centro
+  const s2=-p.z,d=p.x-cx(s2),w=LARGA(s2)-.4;
+  if(Math.abs(d)>w){p.x=cx(s2)+Math.sign(d)*w;const th=tangente(s2),rel=ang(S.psi-th);if(rel*Math.sign(d)>0){S.psi=th-rel*.4;S.v*=.8;avviso('Contro la rete!');SPR.spara(p,V3(0,.5,0),16)}}
+  const hN=quota(p.x,p.z),yb=p.y+S.vy*dt-.5*G*dt*dt;
+  if(yb>hN+.03&&!fin){p.y=yb;S.vel.copy(dir).multiplyScalar(S.v);S.vel.y=S.vy-G*dt;inAria()}
+  else{const vyN=(hN-p.y)/Math.max(dt,1e-3);S.vy=S.vy+(vyN-S.vy)*Math.min(1,dt*30);p.y=hN}
+  if(S.stato==='giu')prendiRail();
+  // neve dalla coda quando curvi forte o freni
+  const scia=(Math.abs(S.sx)*.7+fre)*Math.min(1,S.v/8);if(scia>.25&&Math.random()<scia*dt*40){const coda=p.clone().addScaledVector(dir,-.5);SPR.spara(coda,dir.clone().multiplyScalar(S.v*.3).addScaledVector(r,-Math.sign(S.sx||1)*2),1)}
+  const qb=basis(dir,normale(p.x,p.z));baseQ.slerp(qb,Math.min(1,dt*14));
+  if(S.stato==='giu'&&!S.finito&&s2>1005)arrivo();
+ }
+ else if(S.stato==='aria'){S.aria+=dt;const v=S.vel;v.y-=G*dt;v.x*=1-.02*dt;v.z*=1-.02*dt;
+  if(S.tA){// trick: la cloche dice quale
+   const cen=Math.abs(S.sx)<.3&&Math.abs(S.sy)<.3;S.spinV+=((cen?0:S.sx*7.5)-S.spinV)*Math.min(1,dt*10);S.flipV+=((cen?0:-S.sy*6.2)-S.flipV)*Math.min(1,dt*10);if(cen)S.presaT+=dt}
+  else{// senza trick la rotazione si chiude da sola sul mezzo giro più vicino
+   const rs=chiudi(S.spin,S.spinV,Math.PI)-S.spin,rf=chiudi(S.flip,S.flipV,2*Math.PI)-S.flip;S.spinV+=(clamp(rs*7,-7.5,7.5)-S.spinV)*Math.min(1,dt*8);S.flipV+=(clamp(rf*7,-6.2,6.2)-S.flipV)*Math.min(1,dt*8);
+   const h=Math.hypot(v.x,v.z);if(h>1){const a=Math.atan2(v.x,-v.z)+S.sx*.35*dt;v.x=Math.sin(a)*h;v.z=-Math.cos(a)*h}}
+  S.spin+=S.spinV*dt;S.flip+=S.flipV*dt;
+  p.addScaledVector(v,dt);
+  const s2=-p.z,d=p.x-cx(s2),w=LARGA(s2)-.4;if(Math.abs(d)>w){p.x=cx(s2)+Math.sign(d)*w;v.x*=-.3}
+  if(!prendiRail()){const hN=quota(p.x,p.z);if(p.y<=hN)atterra(hN)}
+  const h=V3(v.x,0,v.z);if(h.lengthSq()>1){const up=normale(p.x,p.z);baseQ.slerp(basis(h.normalize(),up.lerp(V3(0,1,0),.4).normalize()),Math.min(1,dt*2.2))}
+ }
+ else if(S.stato==='rail'){const R=S.R;S.ru+=(-G*R.dir.y-.9)*dt;S.ru=Math.max(3,S.ru);S.rt+=S.ru*dt/R.len;S.railM+=S.ru*dt;
+  S.slide+=((S.tA?1:0)-S.slide)*Math.min(1,dt*10);if(S.tA)S.slideM=(S.slideM||0)+S.ru*dt;
+  S.bal+=(S.bal*1.5+Math.sin(S.T*2.7+R.len)*.55+Math.sin(S.T*5.1)*.35)*dt-S.sx*2.4*dt;
+  p.copy(R.a).addScaledVector(R.dir,clamp(S.rt,0,1)*R.len);S.psi=Math.atan2(R.dir.x,-R.dir.z);
+  if(Math.random()<dt*20)SPR.spara(p,V3(0,.3,0),1,.4);
+  baseQ.slerp(basis(R.dir,V3(0,1,0).addScaledVector(R.dir,-R.dir.y).normalize()),Math.min(1,dt*14));
+  if(Math.abs(S.bal)>1){S.vel.copy(R.dir).multiplyScalar(S.ru);cadi('Giù dal rail!')}
+  else if(S.rt>=1){S.vel.copy(R.dir).multiplyScalar(S.ru);S.vel.y+=1;S.railFine();S.slideM=0;inAria()}}
+ else if(S.stato==='caduto'){S.caduta+=dt;const v=S.vel;v.multiplyScalar(Math.max(0,1-2.2*dt));p.addScaledVector(v,dt);
+  const hN=quota(p.x,p.z);if(p.y>hN)p.y=Math.max(hN,p.y-6*dt);else p.y=hN;
+  if(S.caduta>1.7){const s2=-p.z;metti(s2+2,clamp(p.x-cx(s2),-12,12)*.6,7);avviso('Riparti!')}}
+ if(S.stato!=='rail'){S.slideM=0}
+ SPR.giro(dt);
+}
+// dove si chiude la rotazione quando lasci il bottone: si va avanti nel verso in cui stai girando, se hai fatto più di un terzo del giro
+function chiudi(a,V,u){const f=a/u;return (V>.8?Math.ceil(f-.35):V<-.8?Math.floor(f+.35):Math.round(f))*u}
+function atterra(hN){const p=S.pos,v=S.vel,n=normale(p.x,p.z);p.y=hN;
+ const rs=Math.abs(ang(S.spin-Math.round(S.spin/Math.PI)*Math.PI)),rf=Math.abs(ang(S.flip));
+ const dur=-v.dot(n);
+ if(rs>.8||rf>.9){S.spinV=S.flipV=0;cadi(rf>.9?'Atterrato di testa!':'Atterrato storto!');return}
+ if(dur>16){cadi('Atterraggio troppo duro!');return}
+ // punti del salto
+ const giri=Math.round(Math.abs(S.spin-S.spin0)/Math.PI),flip=Math.round((S.flip)/(2*Math.PI)),nomi=[];let pt=0;
+ if(flip){nomi.push((Math.abs(flip)>1?'Doppio ':'')+(flip>0?'front flip':'back flip'));pt+=Math.abs(flip)*500}
+ if(giri){nomi.push(String(giri*180));pt+=giri*100}
+ if(S.presaT>.25){nomi.push(S.presaT>1?'presa lunga':'presa');pt+=150+Math.round(S.presaT*300)}
+ if(S.aria>.6)pt+=Math.round(S.aria*100);
+ if(nomi.length){const t=nomi.join(' + ');trick(t.charAt(0).toUpperCase()+t.slice(1),pt+50)}else if(S.aria>.8)trick('Aria · '+S.aria.toFixed(1).replace('.',',')+' s',pt);
+ // si riparte nella direzione in cui si stava volando, con la velocità che resta lungo la neve
+ const vt=v.clone().addScaledVector(n,dur);S.v=Math.hypot(vt.x,vt.z)*(1-.02*Math.max(0,dur-4));S.psi=Math.atan2(v.x,-v.z);
+ S.fakie=(Math.round(S.spin/Math.PI)%2+2)%2?Math.PI:0;S.spin=Math.round(S.spin/Math.PI)*Math.PI;S.flip=0;S.spinV=S.flipV=0;
+ S.vy=vt.y;S.stato='giu';S.tocco=Math.min(1,dur/9);SPR.spara(p,V3(0,.6,0),Math.round(8+dur*2))}
+function arrivo(){S.finito=true;S.stato='arrivo';let rec=0;try{rec=+localStorage.getItem('snowboard-record')||0;if(S.punti>rec)localStorage.setItem('snowboard-record',S.punti)}catch(_){}
+ const t=S.tempo;setTimeout(()=>{$('msgT').textContent='Arrivo!';$('msgP').innerHTML=`<b>${S.punti}</b> punti in ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`+(S.punti>rec&&rec?'<br>Nuovo record!':rec?`<br>Il tuo record: ${rec}`:'');
+  $('vai').textContent='Rifai la discesa';$('istr').hidden=true;$('msg').hidden=false},1400)}
+
+// ---------- il corpo, la tavola, la telecamera ----------
+const lookT=V3();
+function piazzaCamera(k){const p=S.pos;let f;
+ if(S.stato==='aria'){f=V3(S.vel.x,0,S.vel.z);if(f.lengthSq()<.5)f.copy(S.camDir)}else if(S.stato==='rail')f=V3(S.R.dir.x,0,S.R.dir.z);else f=dirDi(S.psi);
+ f.normalize();S.camDir.lerp(f,k<1?Math.min(1,k*1.6):1).normalize();
+ const back=S.stato==='aria'?5:4.3,up=S.stato==='aria'?2:1.8;
+ const want=p.clone().addScaledVector(S.camDir,-back).add(V3(0,up,0));const hc=quota(want.x,want.z)+1.2;if(want.y<hc)want.y=hc;
+ cam.position.lerp(want,k<1?Math.min(1,k*2):1);lookT.lerp(p.clone().addScaledVector(S.camDir,2.6).add(V3(0,.8,0)),k);cam.lookAt(lookT)}
+function corpo(dt){const P=RIDER.P,r=RIDER.root,p=S.pos,k=Math.min(1,dt*9);r.position.copy(p);r.quaternion.copy(baseQ);
+ const aria=S.stato==='aria',rail=S.stato==='rail',cad=S.stato==='caduto';
+ // la tavola gira su sé stessa (spin), si capovolge (flip), si inclina sulla lamina in curva, si mette di traverso quando freni o fai boardslide
+ PERNO.rotation.set(0,0,0);PERNO.rotateY(-S.spin-S.fakie*0-(rail?S.slide*Math.PI/2:0)-(S.stato==='giu'?Math.max(0,S.sy)*.9*Math.min(1,S.v/4):0));
+ PERNO.rotateZ(S.stato==='giu'?-clamp(S.lean,-.5,.5)*.8:rail?S.bal*.25:0);PERNO.rotateX(-S.flip);
+ if(cad){PERNO.rotateZ(-Math.min(1.3,S.caduta*4));PERNO.position.y=.85-Math.min(.7,S.caduta*2)}else PERNO.position.y=.85;
+ S.tocco=Math.max(0,S.tocco-dt*2.5);
+ const acc=S.carica>0?.9:S.stato==='giu'?Math.max(0,-S.sy)*.85+S.tocco*.8:aria?(S.tA?.6:.35):rail?.35:0;
+ P.acc+=(acc-P.acc)*k;P.inclina+=((S.stato==='giu'?clamp(S.lean*2.2,-1,1):0)-P.inclina)*k;P.frena+=((S.stato==='giu'?Math.max(0,S.sy)*Math.min(1,S.v/3):0)-P.frena)*k;
+ P.aria+=((aria?1:0)-P.aria)*k;P.braccia+=((aria?.8:rail?.6:.15+Math.min(.3,S.v/60))-P.braccia)*k;P.presa+=((aria&&S.tA&&S.presaT>0?1:0)-P.presa)*Math.min(1,dt*12);
+ P.equil+=((rail?S.bal:0)-P.equil)*k;P.t=S.T;if(cad){P.braccia=1;P.acc=.8}
+ RIDER.posa(dt)}
+function hud(dt){$('vel').textContent=Math.round((S.stato==='aria'?Math.hypot(S.vel.x,S.vel.z):S.stato==='rail'?S.ru:S.v)*3.6);$('pti').textContent=S.punti;
+ const t=S.tempo;$('tem').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+ $('combo').hidden=!(S.combo>1&&S.comboT>0);$('comboN').textContent='×'+S.combo;
+ $('eq').hidden=S.stato!=='rail';if(S.stato==='rail')$('eqP').style.left=(50+clamp(S.bal,-1,1)*46)+'%';
+ if(tTrick>0){tTrick-=dt;if(tTrick<=0)$('trick').hidden=true}}
+const luceSole=()=>{const c=S.pos.clone().addScaledVector(S.camDir,18);sun.position.copy(c).addScaledVector(SOLE,120);sun.target.position.copy(c)};
+let ultimo=performance.now();
+function disegna(){const ora=performance.now(),dt=Math.min(.05,(ora-ultimo)/1000);ultimo=ora;
+ if(!S.pausa){giro(dt);corpo(dt);if(S.intro)orbita(ora/1000);else piazzaCamera(1-Math.exp(-dt*7));hud(dt)}
+ luceSole();skyM.uniforms.t.value=ora/1000;rendi()}
+
+// ---------- inizio, menu, fine ----------
+function missione(){if(!S.intro&&S.stato!=='arrivo')return;$('msg').hidden=true;S.intro=false;S.finito=false;S.punti=0;S.tempo=0;S.combo=0;
+ metti(4,-7,6);S.stato='giu';S.v=6;avviso('Via!')}
+function parti(){if(S.stato==='arrivo'||S.intro)missione()}
+function apriMenu(a){$('menu').hidden=!a;S.pausa=a}
+$('vai').onclick=e=>{e.stopPropagation();missione()};$('imp').onclick=e=>{e.stopPropagation();apriMenu(true)};$('chiudi').onclick=e=>{e.stopPropagation();apriMenu(false)};
+$('rifai').onclick=e=>{e.stopPropagation();apriMenu(false);S.intro=true;missione()};
+window.aereo={stato:()=>S};
+// in attesa: lo snowboarder sta fermo vicino all'aereo, la telecamera gira piano
+function orbita(t){const p=S.pos,c=p.clone().lerp(AEREO.position,.35),a=Math.sin(t*.09)*.9+.5;cam.position.set(c.x+Math.cos(a)*11,c.y+3.2,c.z-Math.sin(a)*11);cam.lookAt(c.x,c.y+.6,c.z)}
+function attesa(){metti(4,-7,0);S.stato='intro'}
+attesa();
+// per le prove
+window.prova={S,RIDER,RAIL,SALTI,giro:(n,dt=1/60)=>{for(let i=0;i<n;i++){giro(dt);corpo(dt);piazzaCamera(1-Math.exp(-dt*7));hud(dt)}},
+ foto:()=>{luceSole();rendi();return ren.domElement.toDataURL('image/jpeg',.88)},
+ vista:(x,y,z,tx,ty,tz)=>{cam.position.set(x,y,z);cam.lookAt(tx,ty,tz);rendi();return ren.domElement.toDataURL('image/jpeg',.88)},
+ metti,missione,ferma:()=>ren.setAnimationLoop(null),avvia:()=>ren.setAnimationLoop(disegna),auto:v=>{AUTO_SLIDE=!!v}};
+if(!/prova=1/.test(location.search))ren.setAnimationLoop(disegna);
+if(AUTO&&!/prova=1/.test(location.search))missione();

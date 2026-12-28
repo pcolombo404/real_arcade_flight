@@ -1,0 +1,61 @@
+
+<!-- ===== CLOCHE DAL TELEFONO: inizio blocco (innestato da innesta_cloche.py, si può togliere tutto fino a "fine blocco") ===== -->
+<style>
+#menu #telBtn.ok{background:#effae6;border-color:#4f9a3f}
+#tel{z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));max-height:calc(100% - 24px);overflow:auto;padding:18px 22px;text-align:center}
+#tel h2{margin:0 0 6px;font:600 26px Fredoka,sans-serif}#tel p{margin:6px 0}
+#telQR{background:#fff;border-radius:14px;padding:10px;display:inline-block;margin:8px 0;line-height:0}#telQR svg{width:220px;height:220px}
+#telCod{font:600 30px Fredoka,sans-serif;letter-spacing:.14em}
+#telStato{font-weight:600}#telStato.ok{color:#3d7f30}#telStato.no{color:var(--red)}
+#tel button{font:600 17px Fredoka,sans-serif;color:#fff;background:var(--red);border:0;border-radius:14px;min-height:46px;width:100%;margin-top:10px;cursor:pointer}
+#tel small{display:block;opacity:.75;font-size:13px}
+</style>
+<div id="tel" class="p" hidden>
+ <h2>Il telefono come cloche</h2>
+ <p>Inquadra il codice con la fotocamera del telefono.</p>
+ <div id="telQR"></div>
+ <p>oppure apri <b id="telUrl"></b> e scrivi <span id="telCod">······</span></p>
+ <p id="telStato">Preparo il collegamento…</p>
+ <small>Tieni il telefono in orizzontale come un volante: giri per virare, spingi in avanti per scendere, tiri per salire. I due bottoni grandi sono il timone. Va meglio se telefono e computer sono sulla stessa Wi-Fi.</small>
+ <button id="telChiudi">Chiudi</button>
+</div>
+<script>/*PEERJS*/</script>
+<script>/*QRCODE*/</script>
+<script>
+(()=>{
+const A=window.aereo;if(!A||!A.tele)return; // gioco senza l'aggancio: il blocco non fa niente
+// è un'opzione: sta nelle Impostazioni, sopra "Continua", e non nello schermo di gioco
+{const m=document.getElementById('menu'),h=document.createElement('h3'),b=document.createElement('button');h.textContent='Comandi';b.id='telBtn';b.innerHTML='&#128241; <span id="telBtnT">Usa il telefono come cloche</span>';const c=document.getElementById('chiudi');m.insertBefore(h,c);m.insertBefore(b,c)}
+const $=id=>document.getElementById(id),PREFISSO='tuyjo-aereo-',LETTERE='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const PAGINA=/^https?:$/.test(location.protocol)?new URL('cloche.html',location.href).href:'https://gioco.tuijo.app/cloche.html'; // la pagina del telefono sta accanto al gioco; aperto da file o da un'anteprima, quella pubblicata
+let codice=null;try{codice=sessionStorage.getItem('cloche-codice')}catch(_){}
+if(!codice){codice='';const r=crypto.getRandomValues(new Uint8Array(6));for(const b of r)codice+=LETTERE[b%LETTERE.length];try{sessionStorage.setItem('cloche-codice',codice)}catch(_){}}
+let peer=null,conn=null,ultimo=0;
+function stato(t,cl){$('telStato').textContent=t;$('telStato').className=cl||''}
+function bottone(){const ok=conn&&conn.open;$('telBtn').classList.toggle('ok',!!ok);$('telBtnT').textContent=ok?'Telefono collegato':'Usa il telefono come cloche'}
+function qr(){const q=qrcode(0,'M');q.addData(PAGINA+'#'+codice);q.make();$('telQR').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});
+ $('telCod').textContent=codice;$('telUrl').textContent=PAGINA.replace(/^https?:\/\//,'')}
+function apriPeer(){if(peer&&!peer.destroyed)return;stato('Preparo il collegamento…');
+ peer=new Peer(PREFISSO+codice,{debug:0});
+ peer.on('open',()=>stato(conn&&conn.open?'Telefono collegato':'In attesa del telefono…',conn&&conn.open?'ok':''));
+ peer.on('connection',c=>{if(conn&&conn!==c)try{conn.close()}catch(_){}conn=c;
+  c.on('open',()=>{stato('Telefono collegato: premi un timone sul telefono per riprendere il volo','ok');bottone();try{sessionStorage.setItem('cloche-attiva','1')}catch(_){}try{c.send({t:'ciao',aereo:document.querySelector('.hangar button.on')?.textContent.trim()||''})}catch(_){}setTimeout(()=>{if(c.open)$('tel').hidden=true},900)});
+  c.on('data',m=>{if(!m)return;ultimo=performance.now();
+   if(m.t==='c')A.tele(Math.max(-1,Math.min(1,+m.x||0)),Math.max(-1,Math.min(1,+m.y||0)),!!m.a,!!m.d);
+   else if(m.t==='via'&&$('tel').hidden)A.teleVia()});
+  c.on('close',()=>{if(conn===c){conn=null;A.tele(null);bottone();stato('Telefono scollegato: riaprilo e ricollega','no')}});
+ });
+ peer.on('disconnected',()=>{try{peer.reconnect()}catch(_){}});
+ peer.on('error',e=>{if(e.type==='unavailable-id'){stato('Codice già in uso in un\'altra finestra del gioco','no');return}
+  if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){stato('Non raggiungo il servizio di collegamento: controlla la connessione','no');setTimeout(()=>{try{peer.destroy()}catch(_){}peer=null;apriPeer()},4000)}});
+}
+// se il telefono smette di parlare (schermo spento, rete), la cloche torna al centro
+setInterval(()=>{if(conn&&ultimo&&performance.now()-ultimo>400){A.tele(null);ultimo=0}},200);
+try{if(sessionStorage.getItem('cloche-attiva')){qr();apriPeer()}}catch(_){} // dopo un ricaricamento il telefono si ricollega da solo
+$('telBtn').onclick=e=>{e.stopPropagation();qr();apriPeer();$('tel').hidden=!$('tel').hidden};
+$('telChiudi').onclick=e=>{e.stopPropagation();$('tel').hidden=true};
+$('tel').addEventListener('pointerdown',e=>e.stopPropagation());
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tel').hidden){$('tel').hidden=true;e.stopImmediatePropagation()}},true);
+})();
+</script>
+<!-- ===== CLOCHE DAL TELEFONO: fine blocco ===== -->

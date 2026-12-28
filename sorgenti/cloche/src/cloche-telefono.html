@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Cloche dell'aereo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f3d6bc">
+<style>
+:root{color-scheme:light;--ink:#3b2a2a;--card:rgba(255,246,236,.94);--red:#d9563f;--line:rgba(59,42,42,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#f3d6bc;color:var(--ink);font:500 16px/1.3 Fredoka,"Trebuchet MS",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+/* Il palco è sempre disegnato in orizzontale. Se il telefono tiene la pagina in verticale
+   (su iPhone non si può bloccare la rotazione da una pagina web) il palco viene girato di 90°. */
+#palco{position:fixed;left:50%;top:50%;width:100vw;height:100vh;transform:translate(-50%,-50%);display:grid;grid-template-columns:1fr minmax(150px,26%) 1fr;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));transition:transform .25s}
+#palco.giro{width:100vh;height:100vw}
+#palco.giro.dx{transform:translate(-50%,-50%) rotate(90deg)}
+#palco.giro.sx{transform:translate(-50%,-50%) rotate(-90deg)}
+.tim{border:3px solid var(--line);border-radius:28px;background:#fff;color:var(--ink);font:600 26px/1.1 Fredoka,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;touch-action:none;box-shadow:0 8px 22px rgba(90,45,25,.18);transition:background .06s,transform .06s}
+.tim b{font-size:64px;line-height:1}
+.tim small{font-size:15px;font-weight:500;opacity:.7}
+.tim.on{background:var(--red);color:#fff;border-color:var(--red);transform:scale(.985)}
+#mezzo{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-height:0}
+#stato{font-weight:600;font-size:15px;text-align:center;display:flex;align-items:center;gap:6px}
+#stato i{width:12px;height:12px;border-radius:50%;background:#c9a089;display:inline-block}
+#stato.ok i{background:#4f9a3f}#stato.no i{background:var(--red)}
+#pad{flex:0 1 auto;width:min(100%,46vmin);aspect-ratio:1;border-radius:50%;background:rgba(59,42,42,.08);position:relative}
+#pad:before,#pad:after{content:"";position:absolute;background:rgba(59,42,42,.25)}
+#pad:before{left:50%;top:10%;bottom:10%;width:1.5px}#pad:after{top:50%;left:10%;right:10%;height:1.5px}
+#pomo{position:absolute;left:50%;top:50%;width:26%;height:26%;transform:translate(-50%,-50%);border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 2px 6px rgba(90,45,25,.35)}
+#centra{font:600 18px Fredoka,sans-serif;color:#fff;background:var(--ink);border:0;border-radius:16px;min-height:54px;width:100%;touch-action:none}
+#centra:active{opacity:.8}
+.nota{font-size:13px;text-align:center;opacity:.7}
+/* schermate sopra il palco */
+.velo{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(243,214,188,.9);z-index:2;padding:20px}
+.carta{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px 24px;max-width:460px;width:100%;box-shadow:0 10px 28px rgba(90,45,25,.22);text-align:center}
+.carta h1{margin:0 0 8px;font:600 30px/1.1 Fredoka,sans-serif}.carta p{margin:8px 0}
+.carta button{font:600 22px Fredoka,sans-serif;color:#fff;background:var(--red);border:0;border-radius:18px;min-height:64px;width:100%;margin-top:12px}
+.carta input{font:600 22px Fredoka,sans-serif;text-align:center;letter-spacing:.12em;text-transform:uppercase;width:100%;min-height:56px;border:2px solid var(--line);border-radius:14px;margin-top:8px;background:#fff;color:var(--ink)}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="palco">
+ <button class="tim" id="sx" aria-label="Timone a sinistra"><b>&#9664;</b>Timone<small>sinistra</small></button>
+ <div id="mezzo">
+  <div id="stato"><i></i><span id="statoT">Non collegato</span></div>
+  <div id="pad"><div id="pomo"></div></div>
+  <div class="nota" id="aiuto">Gira come un volante, spingi in avanti per scendere</div>
+  <button id="centra">Centra</button>
+ </div>
+ <button class="tim" id="dx" aria-label="Timone a destra"><b>&#9654;</b>Timone<small>destra</small></button>
+</div>
+<div class="velo" id="via"><div class="carta">
+ <h1>Cloche dell'aereo</h1>
+ <p id="viaT">Tieni il telefono in orizzontale con due mani, come un volante.</p>
+ <div id="chiedi" hidden><p>Scrivi il codice che vedi sul computer:</p><input id="codice" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+ <button id="vai">Collegati</button>
+</div></div>
+<script>/*PEERJS*/</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const PREFISSO='tuyjo-aereo-';
+let codice=(location.hash.slice(1)||new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+if(!codice)$('chiedi').hidden=false;
+
+// ---------- orientamento della pagina ----------
+// up: il "su" del mondo visto dal telefono (x verso il bordo destro, y verso l'alto, z fuori dallo schermo, in verticale)
+const up={x:0,y:1,z:0};let sensore=false,ultimoSens=0;
+function aggiustaPalco(){
+ const vert=innerHeight>innerWidth,p=$('palco');
+ p.classList.toggle('giro',vert);
+ if(vert){ // telefono girato in orizzontale ma pagina in verticale: si gira il palco verso il lato giusto
+  if(up.x>.5)p.classList.add('dx'),p.classList.remove('sx');
+  else if(up.x<-.5)p.classList.add('sx'),p.classList.remove('dx');
+  else if(!p.classList.contains('sx'))p.classList.add('dx');
+ }else p.classList.remove('dx','sx');
+}
+addEventListener('resize',aggiustaPalco);aggiustaPalco();
+
+// ---------- sensori ----------
+// deviceorientation dà gli stessi angoli su iPhone e Android; da beta e gamma si ricava il vettore "su".
+function suOrientamento(e){
+ if(e.beta==null)return;sensore=true;ultimoSens=performance.now();
+ const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
+ up.x=-Math.cos(b)*Math.sin(g);up.y=Math.sin(b);up.z=Math.cos(b)*Math.cos(g);
+}
+// volante: angolo del "su" nel piano dello schermo; spinta: quanto lo schermo guarda il cielo
+const angVolante=()=>Math.atan2(up.y,up.x),angSpinta=()=>Math.asin(Math.max(-1,Math.min(1,up.z)));
+let zero=null;const GRADI=Math.PI/180;
+const C={volante:38*GRADI,spinta:26*GRADI,morto:2.5*GRADI}; // inclinazione per la cloche tutta da una parte, zona morta al centro
+function centra(){zero={v:angVolante(),s:angSpinta()};vibra(25)}
+const diff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+const morbido=(d,max)=>{const s=Math.sign(d),m=Math.max(0,Math.abs(d)-C.morto)/(max-C.morto);return s*Math.min(1,m)};
+let cx=0,cy=0;
+function leggi(){
+ if(!sensore||!zero)return;
+ const proiez=Math.hypot(up.x,up.y);
+ let tx=proiez>.25?morbido(diff(angVolante(),zero.v),C.volante):cx; // schermo quasi steso: il volante non si legge bene, si tiene l'ultimo
+ let ty=-morbido(angSpinta()-zero.s,C.spinta); // spingere in avanti (schermo verso il cielo) = picchiare; y>0 = cloche tirata
+ cx+=(tx-cx)*.35;cy+=(ty-cy)*.35; // un po' di smorzamento, così l'aereo non trema
+}
+
+// ---------- timone ----------
+const ped={a:false,d:false};
+for(const [id,k] of [['sx','a'],['dx','d']]){const b=$(id);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}ped[k]=true;b.classList.add('on');vibra(12);manda({t:'via'});mandaOra()});
+ const su=()=>{ped[k]=false;b.classList.remove('on');mandaOra()};
+ b.addEventListener('pointerup',su);b.addEventListener('pointercancel',su);b.addEventListener('lostpointercapture',su);
+}
+$('centra').addEventListener('pointerdown',e=>{e.preventDefault();centra()});
+for(const ev of ['touchstart','touchmove','gesturestart','dblclick','contextmenu'])document.addEventListener(ev,e=>{if(!e.target.closest('.velo'))e.preventDefault()},{passive:false}); // sulla schermata iniziale no: su iPhone bloccare il tocco toglie il click a "Collegati"
+function vibra(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(_){}}
+
+// ---------- collegamento ----------
+let peer=null,conn=null,collegato=false,attesa=0;
+function avviso(t){$('aiuto').textContent=t;$('aiuto').style.cssText='opacity:1;color:#d9563f;font-weight:600'}
+function normale(t){$('aiuto').textContent=t;$('aiuto').style.cssText=''}
+addEventListener('error',e=>{const t='Errore: '+(e.message||'sconosciuto');if($('via').hidden)avviso(t);else $('viaT').textContent=t});
+function stato(t,cl){$('statoT').textContent=t;$('stato').className=cl||''}
+function manda(m){if(conn&&conn.open)try{conn.send(m)}catch(_){}}
+function mandaOra(){manda({t:'c',x:+cx.toFixed(3),y:+cy.toFixed(3),a:ped.a,d:ped.d})}
+function collega(){
+ if(conn){try{conn.close()}catch(_){}conn=null}
+ stato('Mi collego…');clearTimeout(attesa);
+ attesa=setTimeout(()=>{if(!collegato)avviso('Non riesco a collegarmi al gioco. Sul computer apri Impostazioni → "Usa il telefono come cloche" e controlla che il codice sia '+codice+'. Telefono e computer sulla stessa Wi-Fi.')},12000);
+ const apri=()=>{conn=peer.connect(PREFISSO+codice,{serialization:'json',reliable:false});
+  conn.on('open',()=>{collegato=true;clearTimeout(attesa);normale('Gira come un volante, spingi in avanti per scendere');stato('Collegato','ok');setTimeout(()=>{if(!zero)centra()},400)});
+  conn.on('close',()=>{collegato=false;stato('Collegamento perso','no');setTimeout(collega,1500)});
+  conn.on('error',()=>{});
+  conn.on('data',m=>{if(m&&m.t==='ciao'&&m.aereo)$('aiuto').textContent='Stai pilotando: '+m.aereo});
+ };
+ if(peer&&!peer.destroyed&&peer.open)apri();
+ else{if(peer)try{peer.destroy()}catch(_){}
+  peer=new Peer({debug:0});peer.on('open',apri);
+  peer.on('error',e=>{collegato=false;stato(e.type==='peer-unavailable'?'Gioco non trovato':'Rete non raggiungibile','no');avviso(e.type==='peer-unavailable'?'Il gioco con il codice '+codice+' non risponde. Sul computer apri Impostazioni → "Usa il telefono come cloche" e lascia aperto il riquadro col QR.':'Non raggiungo il servizio di collegamento ('+e.type+'). Controlla la connessione del telefono.');setTimeout(collega,3000)});
+ }
+}
+setInterval(()=>{leggi();const R=$('pad').clientWidth/2*.74;$('pomo').style.transform=`translate(calc(-50% + ${cx*R}px),calc(-50% + ${cy*R}px))`;aggiustaPalco();if(collegato)mandaOra()},33); // 30 volte al secondo
+
+// ---------- avvio: serve un tocco per i permessi (iPhone), lo schermo acceso e, su Android, il tutto schermo orizzontale ----------
+$('vai').addEventListener('click',async()=>{
+ if(!codice){codice=$('codice').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(codice.length<4){$('codice').focus();return}}
+ try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){$('viaT').textContent='Serve il permesso per il movimento del telefono: senza, la cloche non funziona. Riprova e tocca "Consenti".';return}}}catch(_){}
+ addEventListener('deviceorientation',suOrientamento);
+ try{const f=document.documentElement.requestFullscreen;if(f)f.call(document.documentElement,{navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(_){} // Android in tutto schermo e bloccato in orizzontale; su iPhone non c'è e si gira il palco
+ tieniAcceso();$('via').hidden=true;collega();
+ setTimeout(()=>{if(!sensore)$('aiuto').textContent='Questo telefono non manda l\'inclinazione: funziona solo il timone'},1500);
+});
+let lock=null;async function tieniAcceso(){try{lock=await navigator.wakeLock.request('screen')}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){tieniAcceso();if(!collegato&&!$('via').hidden)return;if(!collegato&&peer)collega()}});
+})();
+</script>
+</body></html>
