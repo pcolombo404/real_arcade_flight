@@ -406,8 +406,8 @@ const RIDER=(()=>{
  {const v=mesh(new THREE.SphereGeometry(.115,10,8),C.pelle,testa);v.scale.set(1,1.08,1);v.position.y=.11;
   const ca=mesh(new THREE.SphereGeometry(.142,12,7,0,Math.PI*2,0,Math.PI*.58),C.casco,testa);ca.position.y=.13;ca.scale.set(1,1.02,1.08);
   const ri=mesh(new THREE.SphereGeometry(.1435,12,7,0,Math.PI*2,0,Math.PI*.58),M(0xd9483b),testa);ri.position.y=.131;ri.scale.set(.25,1.03,1.085);   // riga rossa al centro
-  const ma=mesh(new THREE.CylinderGeometry(.128,.128,.075,14,1,true,-Math.PI*.42,Math.PI*.84),C.cornice,testa);ma.position.set(0,.125,0);ma.rotation.y=Math.PI;ma.scale.set(1.05,1,1.08);
-  const le=mesh(new THREE.CylinderGeometry(.131,.131,.052,14,1,true,-Math.PI*.36,Math.PI*.72),C.lente,testa);le.position.set(0,.125,0);le.rotation.y=Math.PI;le.scale.set(1.05,1,1.08);
+  const ma=mesh(new THREE.CylinderGeometry(.15,.146,.085,14,1,true,-Math.PI*.42,Math.PI*.84),C.cornice,testa);ma.position.set(0,.125,0);ma.rotation.y=Math.PI;ma.scale.set(1.05,1,1.08);
+  const le=mesh(new THREE.CylinderGeometry(.154,.15,.058,14,1,true,-Math.PI*.36,Math.PI*.72),C.lente,testa);le.position.set(0,.125,0);le.rotation.y=Math.PI;le.scale.set(1.05,1,1.08);
   const ci=mesh(new THREE.CylinderGeometry(.146,.146,.03,14,1,true),C.cornice,testa);ci.position.y=.125;ci.scale.set(1,1,1.06);   // cinghia della maschera
   const ss2=mesh(new THREE.CylinderGeometry(.1,.11,.1,10),C.giallo,testa);ss2.position.y=.015}   // scaldacollo tirato su fino al mento
  // --- la posa ---
@@ -417,16 +417,16 @@ const RIDER=(()=>{
  function ik(a,b,L1,L2,pole){// due ossa: da a a b, il gomito/ginocchio va dalla parte di pole
   const d=b.clone().sub(a),n=Math.min(d.length(),L1+L2-.001),dir=d.normalize();const x=(L1*L1-L2*L2+n*n)/(2*n),h=Math.sqrt(Math.max(0,L1*L1-x*x));
   const p=pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();return {m:a.clone().add(dir.clone().multiplyScalar(x)).add(p.multiplyScalar(h)),b:a.clone().add(dir.multiplyScalar(n))}}
- const P={acc:0,inclina:0,presa:0,aria:0,frena:0,equil:0,t:0,braccia:0,caduto:0};
- function posa(dt){const p=P,c=p.acc,t=p.t;
+ const P={acc:0,inclina:0,presa:0,aria:0,frena:0,equil:0,t:0,braccia:0,caduto:0,sw:0,traverso:0};   // sw: 0 = piede sinistro avanti, 1 = piede destro avanti (si scia verso +z); traverso = quanto la tavola è girata col petto a valle
+ function posa(dt){const p=P,c=p.acc,t=p.t,sw=p.sw,verso=1-2*sw,mix=(a,b)=>a+(b-a)*sw;
   // bacino: si abbassa quando ti accucci o prendi la tavola, si sposta verso le punte o i talloni quando curvi
   const hy=.93-.3*c-.2*p.presa-.06*p.frena,hx=.05+p.inclina*.1-.1*p.frena+.04*p.presa;
   const H=v(hx,hy,.01);
   const anca=[H.clone().add(v(0,-.02,-.1)),H.clone().add(v(0,-.02,.1))];
-  for(let i=0;i<2;i++){const r=ik(anca[i],FOOT[i],.44,.43,v(1,0,i?.25:-.35));tra(coscia[i],anca[i],r.m);tra(stinco[i],r.m,r.b);gin[i].position.copy(r.m)}
+  for(let i=0;i<2;i++){const r=ik(anca[i],FOOT[i],.44,.43,v(1,0,i?mix(.25,.35):-mix(.35,.25)));tra(coscia[i],anca[i],r.m);tra(stinco[i],r.m,r.b);gin[i].position.copy(r.m)}
   bacino.position.copy(H);
   // busto: piegato in avanti (verso le punte) quando ti accucci, all'indietro quando freni
-  const pieg=.18+.42*c+.5*p.presa-.25*p.frena+p.inclina*.15,giro=.42-.2*p.presa;   // giro = spalle aperte verso la punta della tavola
+  const pieg=.18+.42*c+.5*p.presa-.25*p.frena+p.inclina*.15,giro=(.42-.2*p.presa)*(1-.5*p.traverso)*verso;   // giro = spalle aperte verso dove si va
   const dir=v(Math.sin(pieg),Math.cos(pieg),0).applyAxisAngle(UP,0);const T0=H.clone().add(v(0,.05,0)),T1=T0.clone().add(dir.clone().multiplyScalar(.46));
   tra(busto,T0,T1);petto.position.copy(T1).add(dir.clone().multiplyScalar(-.06));petto.quaternion.setFromAxisAngle(UP,giro);busto.rotateY(giro);
   tra(orlo,T0.clone().add(dir.clone().multiplyScalar(-.02)),T0.clone().add(dir.clone().multiplyScalar(.05)));
@@ -436,17 +436,19 @@ const RIDER=(()=>{
   tasca.forEach((o,i)=>{o.position.copy(T0).add(dir.clone().multiplyScalar(.14)).add(fr.clone().multiplyScalar(.172)).add(lat.clone().multiplyScalar(i?.1:-.1));o.quaternion.copy(busto.quaternion)});
   const N=T1.clone().add(dir.clone().multiplyScalar(.1));tra(collo,T1,N);
   cappuccio.position.copy(T1).add(fr.clone().multiplyScalar(-.13)).add(dir.clone().multiplyScalar(.04));cappuccio.quaternion.copy(busto.quaternion);
-  // testa: guarda avanti, verso la punta; in aria guarda giù verso l'atterraggio
-  testa.position.copy(N);testa.rotation.set(0,0,0);testa.rotateY(PI/2*.92-giro*.2);testa.rotateX(-.15+.25*p.aria+.2*c);testa.rotateZ(-pieg*.5);
+  // testa: guarda sempre dove si va, girando dalla parte del petto (punta, coda o di traverso); in aria guarda un po' giù verso l'atterraggio
+  testa.position.copy(N);testa.rotation.order='ZYX';testa.rotation.set(-.04-.18*p.aria,-mix(.12+p.traverso,PI-.12-p.traverso),-pieg*.35);
   // spalle e braccia
   const S=[T1.clone().add(lat.clone().multiplyScalar(-.21)).add(dir.clone().multiplyScalar(-.04)),T1.clone().add(lat.clone().multiplyScalar(.21)).add(dir.clone().multiplyScalar(-.04))];
   const ap=p.braccia,os=Math.sin(t*1.7)*.04;
-  const target=[S[0].clone().add(v(.12+.08*ap,-.38+.42*ap+os,-.24-.12*ap)),S[1].clone().add(v(.08,-.4+.35*ap-os,.26+.1*ap))];
+  // il braccio dalla parte dove si va sta più avanti e più alto; con l'altro piede avanti si scambiano
+  const av=[.12+.08*ap,-.38+.42*ap+os,.24+.12*ap],di=[.08,-.4+.35*ap-os,.26+.1*ap],m3=(a,b,z)=>v(mix(a[0],b[0]),mix(a[1],b[1]),z*mix(a[2],b[2]));
+  const target=[S[0].clone().add(m3(av,di,-1)),S[1].clone().add(m3(di,av,1))];
   // in equilibrio sul rail le braccia si allargano e ondeggiano
   if(p.equil){const e=p.equil;target[0].add(v(0,.25+.15*e,-.1));target[1].add(v(0,.25-.15*e,.1))}
   // presa: la mano dietro va sul bordo delle punte, tra i piedi
-  if(p.presa>0){target[1].lerp(v(.17,.09,.06),p.presa);target[0].lerp(S[0].clone().add(v(.15,.25,-.35)),p.presa)}
-  if(p.frena>0)target[0].add(v(-.05,.1*p.frena,-.1*p.frena));
+  if(p.presa>0)for(const i of [0,1]){const z=i?1:-1,tavola=v(.17,.09,.06*z),alto=S[i].clone().add(v(.15,.25,.35*z));target[i].lerp(i?tavola.lerp(alto,sw):alto.lerp(tavola,sw),p.presa)}
+  if(p.frena>0){target[0].add(v(-.05,.1,-.1).multiplyScalar(p.frena*(1-sw)));target[1].add(v(-.05,.1,.1).multiplyScalar(p.frena*sw))}
   for(let i=0;i<2;i++){const r=ik(S[i],target[i],.29,.27,v(-.4,-.5,i?.6:-.6));spalla[i].position.copy(S[i]);tra(braccio[i],S[i],r.m);gom[i].position.copy(r.m);
    const w=r.b.clone().sub(r.m).normalize();tra(avamb[i],r.m,r.b.clone().sub(w.clone().multiplyScalar(.04)));tra(polso[i],r.b.clone().sub(w.clone().multiplyScalar(.05)),r.b.clone().sub(w.clone().multiplyScalar(.01)));mano[i].position.copy(r.b).add(w.multiplyScalar(.04))}
  }
@@ -525,8 +527,8 @@ function prendiRail(){if(S.saltoGiu||S.giuRail>0)return false;const p=S.pos,moto
  for(const R of RAIL){const q=p.clone().sub(R.a),t=q.dot(R.dir)/R.len;if(t<0||t>.92)continue;const c=R.a.clone().addScaledVector(R.dir,t*R.len);
   if(Math.hypot(p.x-c.x,p.z-c.z)>R.w+.3)continue;const dy=p.y-c.y;if(dy<-.3||dy>.45)continue;if(S.stato==='aria'&&S.vel.y>2)continue;
   const mh=V3(moto.x,0,moto.z),vh=mh.length();if(vh<2||mh.normalize().dot(V3(R.dir.x,0,R.dir.z).normalize())<.8)continue;
-  S.stato0=S.stato;S.stato='rail';S.R=R;S.rt=t;S.ru=Math.max(4,moto.dot(R.dir));S.bal=(Math.random()-.5)*.2;S.railM=0;S.slide=0;S.psi=Math.atan2(R.dir.x,-R.dir.z);
-  if(S.stato0==='aria')raddrizza();S.flip=0;SPR.spara(p,V3(0,1,0),8,.6);return true}return false}
+  S.stato='rail';S.R=R;S.rt=t;S.ru=Math.max(4,moto.dot(R.dir));S.bal=(Math.random()-.5)*.2;S.railM=0;S.slide=0;S.psi=Math.atan2(R.dir.x,-R.dir.z);
+  fissaLato();S.flip=0;SPR.spara(p,V3(0,1,0),8,.6);return true}return false}
 // equilibrio perso: niente capitombolo, si scivola giù di lato e si continua (via i punti del rail e la combo)
 function scivola(){const R=S.R,l=Math.sign(S.bal);S.vel.copy(R.dir).multiplyScalar(S.ru*.85);S.vel.x-=R.dir.z*l*2;S.vel.z+=R.dir.x*l*2;S.vel.y+=.6;S.combo=0;S.R=null;S.giuRail=1.2;S.carica=0;avviso('Scivolato giù dal rail');SPR.spara(S.pos,V3(0,.5,0),10);inAria()}
 S.railFine=()=>{const R=S.R,m=S.railM;if(m>2){const bs=S.slideM>m*.5;trick((bs?'Boardslide':'50-50')+' sul '+(R.tipo==='box'?'box':'tubo')+' · '+m.toFixed(0)+' m',Math.round(m*(bs?45:28)))}S.R=null};
@@ -540,7 +542,6 @@ function giro(dt){S.T+=dt;if(S.stato==='intro'||S.stato==='arrivo'&&S.v<.2){SPR.
  if(dGiu&&(S.stato==='giu'||S.stato==='rail'))S.carica=.001;
  if(S.carica>0&&S.tD)S.carica=Math.min(1,S.carica+dt/.45);
  if(dSu&&S.carica>0){const f=S.carica;S.carica=0;if(S.stato==='giu'||S.stato==='rail'){salta(f);S.saltoGiu=true;setTimeout(()=>S.saltoGiu=false,350)}}
- if(S.stato==='giu'||S.stato==='rail'||S.stato==='arrivo')S.spin-=Math.sign(S.spin)*Math.min(Math.abs(S.spin),(1.5+3*Math.abs(S.spin))*dt);
  if(S.stato==='giu'||S.stato==='arrivo'){
   const dir=dirDi(S.psi),r=V3(Math.cos(S.psi),0,Math.sin(S.psi)),[gx,gz]=pend(p.x,p.z),along=gx*dir.x+gz*dir.z,lat=gx*r.x+gz*r.z;
   const fin=S.stato==='arrivo',acc=fin?0:Math.max(0,-S.sy),fre=fin?1:Math.max(0,S.sy);
@@ -594,8 +595,8 @@ function giro(dt){S.T+=dt;if(S.stato==='intro'||S.stato==='arrivo'&&S.v<.2){SPR.
 }
 // dove si chiude la rotazione quando lasci il bottone: si va avanti nel verso in cui stai girando, se hai fatto più di un terzo del giro
 function chiudi(a,V,u){const f=a/u;return (V>.8?Math.ceil(f-.35):V<-.8?Math.floor(f+.35):Math.round(f))*u}
-// atterrato girato di mezzo giro: la tavola finisce il giro sulla neve, nello stesso verso, e torni a guardare avanti (spin va da ±180° a 0 in giro())
-function raddrizza(){const k=Math.round(S.spin/Math.PI),verso=Math.sign(S.spin-S.spin0)||1;S.spin=k%2?-verso*Math.PI:0;S.spinV=0}
+// si scia in tutti e due i lati: spin resta 0 (piede sinistro avanti) o 180° (piede destro avanti); alla posa ci pensa RIDER.P.sw
+function fissaLato(){S.spin=Math.round(S.spin/Math.PI)%2?Math.PI:0;S.spinV=0}
 function atterra(hN){const p=S.pos,v=S.vel,n=normale(p.x,p.z);p.y=hN;
  const rs=Math.abs(ang(S.spin-Math.round(S.spin/Math.PI)*Math.PI)),rf=Math.abs(ang(S.flip));
  const dur=-v.dot(n);
@@ -610,7 +611,7 @@ function atterra(hN){const p=S.pos,v=S.vel,n=normale(p.x,p.z);p.y=hN;
  if(nomi.length){const t=nomi.join(' + ');trick(t.charAt(0).toUpperCase()+t.slice(1),pt+50)}else if(S.aria>.8)trick('Aria · '+S.aria.toFixed(1).replace('.',',')+' s',pt);
  // si riparte nella direzione in cui si stava volando, con la velocità che resta lungo la neve
  const vt=v.clone().addScaledVector(n,dur);S.v=Math.hypot(vt.x,vt.z)*(1-.02*Math.max(0,dur-4));S.psi=Math.atan2(v.x,-v.z);
- raddrizza();S.flip=0;S.spinV=S.flipV=0;
+ fissaLato();S.flip=0;S.spinV=S.flipV=0;
  S.vy=vt.y;S.stato='giu';S.tocco=Math.min(1,dur/9);SPR.spara(p,V3(0,.6,0),Math.round(8+dur*2))}
 function arrivo(){S.finito=true;S.stato='arrivo';let rec=0;try{rec=+localStorage.getItem('snowboard-record')||0;if(S.punti>rec)localStorage.setItem('snowboard-record',S.punti)}catch(_){}
  const t=S.tempo;setTimeout(()=>{$('msgT').textContent='Arrivo!';$('msgP').innerHTML=`<b>${S.punti}</b> punti in ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`+(S.punti>rec&&rec?'<br>Nuovo record!':rec?`<br>Il tuo record: ${rec}`:'');
@@ -626,10 +627,11 @@ function piazzaCamera(k){const p=S.pos;let f;
  cam.position.lerp(want,k<1?Math.min(1,k*2):1);lookT.lerp(p.clone().addScaledVector(S.camDir,2.6).add(V3(0,.8,0)),k);cam.lookAt(lookT)}
 function corpo(dt){const P=RIDER.P,r=RIDER.root,p=S.pos,k=Math.min(1,dt*9);r.position.copy(p);r.quaternion.copy(baseQ);
  const aria=S.stato==='aria',rail=S.stato==='rail',cad=S.stato==='caduto';
- // la tavola gira su sé stessa (spin), si capovolge (flip), si inclina sulla lamina in curva, si mette di traverso quando freni o fai boardslide
- // l'inclinazione è attorno alla direzione di marcia (prima del giro della tavola), così è giusta anche girati o di traverso
- PERNO.rotation.set(0,0,0);PERNO.rotateZ(S.stato==='giu'?-clamp(S.lean,-.5,.5)*.8:rail?-S.bal*.25:0);
- PERNO.rotateY(-S.spin-(rail?S.slide*Math.PI/2:0)-(S.stato==='giu'?Math.max(0,S.sy)*.9*Math.min(1,S.v/4):0));PERNO.rotateX(-S.flip);
+ // nell'ordine: inclinazione in curva e flip rispetto a dove si va, poi il giro della tavola (spin) e la messa di traverso (freno, boardslide), sempre col petto a valle
+ const lato=Math.cos(S.spin)<0?1:0;P.sw+=(lato-P.sw)*Math.min(1,dt*9);
+ const trav=rail?S.slide*Math.PI/2:S.stato==='giu'?Math.max(0,S.sy)*.9*Math.min(1,S.v/4):0;P.traverso=trav;
+ PERNO.rotation.set(0,0,0);PERNO.rotateZ(S.stato==='giu'?-clamp(S.lean,-.5,.5)*.8:rail?-S.bal*.25:0);PERNO.rotateX(-S.flip);
+ PERNO.rotateY(-S.spin+(lato?-trav:trav));
  if(cad){PERNO.rotateZ(-Math.min(1.3,S.caduta*4));PERNO.position.y=.85-Math.min(.7,S.caduta*2)}else PERNO.position.y=.85;
  S.tocco=Math.max(0,S.tocco-dt*2.5);
  const acc=S.carica>0?.9:S.stato==='giu'?Math.max(0,-S.sy)*.85+S.tocco*.8:aria?(S.tA?.6:.35):rail?.35:0;

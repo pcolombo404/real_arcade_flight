@@ -70,8 +70,8 @@ function prendiRail(){if(S.saltoGiu||S.giuRail>0)return false;const p=S.pos,moto
  for(const R of RAIL){const q=p.clone().sub(R.a),t=q.dot(R.dir)/R.len;if(t<0||t>.92)continue;const c=R.a.clone().addScaledVector(R.dir,t*R.len);
   if(Math.hypot(p.x-c.x,p.z-c.z)>R.w+.3)continue;const dy=p.y-c.y;if(dy<-.3||dy>.45)continue;if(S.stato==='aria'&&S.vel.y>2)continue;
   const mh=V3(moto.x,0,moto.z),vh=mh.length();if(vh<2||mh.normalize().dot(V3(R.dir.x,0,R.dir.z).normalize())<.8)continue;
-  S.stato0=S.stato;S.stato='rail';S.R=R;S.rt=t;S.ru=Math.max(4,moto.dot(R.dir));S.bal=(Math.random()-.5)*.2;S.railM=0;S.slide=0;S.psi=Math.atan2(R.dir.x,-R.dir.z);
-  if(S.stato0==='aria')raddrizza();S.flip=0;SPR.spara(p,V3(0,1,0),8,.6);return true}return false}
+  S.stato='rail';S.R=R;S.rt=t;S.ru=Math.max(4,moto.dot(R.dir));S.bal=(Math.random()-.5)*.2;S.railM=0;S.slide=0;S.psi=Math.atan2(R.dir.x,-R.dir.z);
+  fissaLato();S.flip=0;SPR.spara(p,V3(0,1,0),8,.6);return true}return false}
 // equilibrio perso: niente capitombolo, si scivola giù di lato e si continua (via i punti del rail e la combo)
 function scivola(){const R=S.R,l=Math.sign(S.bal);S.vel.copy(R.dir).multiplyScalar(S.ru*.85);S.vel.x-=R.dir.z*l*2;S.vel.z+=R.dir.x*l*2;S.vel.y+=.6;S.combo=0;S.R=null;S.giuRail=1.2;S.carica=0;avviso('Scivolato giù dal rail');SPR.spara(S.pos,V3(0,.5,0),10);inAria()}
 S.railFine=()=>{const R=S.R,m=S.railM;if(m>2){const bs=S.slideM>m*.5;trick((bs?'Boardslide':'50-50')+' sul '+(R.tipo==='box'?'box':'tubo')+' · '+m.toFixed(0)+' m',Math.round(m*(bs?45:28)))}S.R=null};
@@ -85,7 +85,6 @@ function giro(dt){S.T+=dt;if(S.stato==='intro'||S.stato==='arrivo'&&S.v<.2){SPR.
  if(dGiu&&(S.stato==='giu'||S.stato==='rail'))S.carica=.001;
  if(S.carica>0&&S.tD)S.carica=Math.min(1,S.carica+dt/.45);
  if(dSu&&S.carica>0){const f=S.carica;S.carica=0;if(S.stato==='giu'||S.stato==='rail'){salta(f);S.saltoGiu=true;setTimeout(()=>S.saltoGiu=false,350)}}
- if(S.stato==='giu'||S.stato==='rail'||S.stato==='arrivo')S.spin-=Math.sign(S.spin)*Math.min(Math.abs(S.spin),(1.5+3*Math.abs(S.spin))*dt);
  if(S.stato==='giu'||S.stato==='arrivo'){
   const dir=dirDi(S.psi),r=V3(Math.cos(S.psi),0,Math.sin(S.psi)),[gx,gz]=pend(p.x,p.z),along=gx*dir.x+gz*dir.z,lat=gx*r.x+gz*r.z;
   const fin=S.stato==='arrivo',acc=fin?0:Math.max(0,-S.sy),fre=fin?1:Math.max(0,S.sy);
@@ -139,8 +138,8 @@ function giro(dt){S.T+=dt;if(S.stato==='intro'||S.stato==='arrivo'&&S.v<.2){SPR.
 }
 // dove si chiude la rotazione quando lasci il bottone: si va avanti nel verso in cui stai girando, se hai fatto più di un terzo del giro
 function chiudi(a,V,u){const f=a/u;return (V>.8?Math.ceil(f-.35):V<-.8?Math.floor(f+.35):Math.round(f))*u}
-// atterrato girato di mezzo giro: la tavola finisce il giro sulla neve, nello stesso verso, e torni a guardare avanti (spin va da ±180° a 0 in giro())
-function raddrizza(){const k=Math.round(S.spin/Math.PI),verso=Math.sign(S.spin-S.spin0)||1;S.spin=k%2?-verso*Math.PI:0;S.spinV=0}
+// si scia in tutti e due i lati: spin resta 0 (piede sinistro avanti) o 180° (piede destro avanti); alla posa ci pensa RIDER.P.sw
+function fissaLato(){S.spin=Math.round(S.spin/Math.PI)%2?Math.PI:0;S.spinV=0}
 function atterra(hN){const p=S.pos,v=S.vel,n=normale(p.x,p.z);p.y=hN;
  const rs=Math.abs(ang(S.spin-Math.round(S.spin/Math.PI)*Math.PI)),rf=Math.abs(ang(S.flip));
  const dur=-v.dot(n);
@@ -155,7 +154,7 @@ function atterra(hN){const p=S.pos,v=S.vel,n=normale(p.x,p.z);p.y=hN;
  if(nomi.length){const t=nomi.join(' + ');trick(t.charAt(0).toUpperCase()+t.slice(1),pt+50)}else if(S.aria>.8)trick('Aria · '+S.aria.toFixed(1).replace('.',',')+' s',pt);
  // si riparte nella direzione in cui si stava volando, con la velocità che resta lungo la neve
  const vt=v.clone().addScaledVector(n,dur);S.v=Math.hypot(vt.x,vt.z)*(1-.02*Math.max(0,dur-4));S.psi=Math.atan2(v.x,-v.z);
- raddrizza();S.flip=0;S.spinV=S.flipV=0;
+ fissaLato();S.flip=0;S.spinV=S.flipV=0;
  S.vy=vt.y;S.stato='giu';S.tocco=Math.min(1,dur/9);SPR.spara(p,V3(0,.6,0),Math.round(8+dur*2))}
 function arrivo(){S.finito=true;S.stato='arrivo';let rec=0;try{rec=+localStorage.getItem('snowboard-record')||0;if(S.punti>rec)localStorage.setItem('snowboard-record',S.punti)}catch(_){}
  const t=S.tempo;setTimeout(()=>{$('msgT').textContent='Arrivo!';$('msgP').innerHTML=`<b>${S.punti}</b> punti in ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`+(S.punti>rec&&rec?'<br>Nuovo record!':rec?`<br>Il tuo record: ${rec}`:'');
@@ -171,10 +170,11 @@ function piazzaCamera(k){const p=S.pos;let f;
  cam.position.lerp(want,k<1?Math.min(1,k*2):1);lookT.lerp(p.clone().addScaledVector(S.camDir,2.6).add(V3(0,.8,0)),k);cam.lookAt(lookT)}
 function corpo(dt){const P=RIDER.P,r=RIDER.root,p=S.pos,k=Math.min(1,dt*9);r.position.copy(p);r.quaternion.copy(baseQ);
  const aria=S.stato==='aria',rail=S.stato==='rail',cad=S.stato==='caduto';
- // la tavola gira su sé stessa (spin), si capovolge (flip), si inclina sulla lamina in curva, si mette di traverso quando freni o fai boardslide
- // l'inclinazione è attorno alla direzione di marcia (prima del giro della tavola), così è giusta anche girati o di traverso
- PERNO.rotation.set(0,0,0);PERNO.rotateZ(S.stato==='giu'?-clamp(S.lean,-.5,.5)*.8:rail?-S.bal*.25:0);
- PERNO.rotateY(-S.spin-(rail?S.slide*Math.PI/2:0)-(S.stato==='giu'?Math.max(0,S.sy)*.9*Math.min(1,S.v/4):0));PERNO.rotateX(-S.flip);
+ // nell'ordine: inclinazione in curva e flip rispetto a dove si va, poi il giro della tavola (spin) e la messa di traverso (freno, boardslide), sempre col petto a valle
+ const lato=Math.cos(S.spin)<0?1:0;P.sw+=(lato-P.sw)*Math.min(1,dt*9);
+ const trav=rail?S.slide*Math.PI/2:S.stato==='giu'?Math.max(0,S.sy)*.9*Math.min(1,S.v/4):0;P.traverso=trav;
+ PERNO.rotation.set(0,0,0);PERNO.rotateZ(S.stato==='giu'?-clamp(S.lean,-.5,.5)*.8:rail?-S.bal*.25:0);PERNO.rotateX(-S.flip);
+ PERNO.rotateY(-S.spin+(lato?-trav:trav));
  if(cad){PERNO.rotateZ(-Math.min(1.3,S.caduta*4));PERNO.position.y=.85-Math.min(.7,S.caduta*2)}else PERNO.position.y=.85;
  S.tocco=Math.max(0,S.tocco-dt*2.5);
  const acc=S.carica>0?.9:S.stato==='giu'?Math.max(0,-S.sy)*.85+S.tocco*.8:aria?(S.tA?.6:.35):rail?.35:0;
