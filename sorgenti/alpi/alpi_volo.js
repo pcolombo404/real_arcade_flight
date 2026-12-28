@@ -17,6 +17,8 @@ function partiDa(z,dx,dy,vel=60){const x=cv(z)+dx,y=fondo(z)+dy,yaw=prua(z);S.po
 function riparti(){const z=S.pos.z;let R=RIPARTI[0];for(const r of RIPARTI)if(r[0]>z+120)R=r;
  // vicino a una bufera si riparte 360 m prima, così il vento è pieno come la prima volta (come nei varchi del gioco)
  for(const B of BUFERE)if(z<B.z+300&&z>B.z-200&&R[0]<B.z+360){const r=RIPARTI.filter(r=>r[0]>=B.z+360).pop();if(r)R=r}
+ // atterraggio sbagliato: si riparte appena fuori dalla grotta, con tutto l'avvicinamento davanti
+ if(z<PISTA.z0+400)R=RIPARTI.filter(r=>r[0]>=PISTA.z0+400).pop();
  if(R[0]>GA.z0&&z<GA.z0)rimettiValanga();if(z<GR.z0+200)rimettiGrotta();
  partiDa(R[0],R[1],R[2]);S.calma=3}
 function botto(perche){S.urti++;S.caduto=2.2;$('tit').textContent=perche;$('aiuto').hidden=true;$('via').textContent='Si riparte subito, un po\' più indietro.';$('msg').hidden=false;for(let i=0;i<14;i++){const f=fumo[i];f.e=0;f.m.position.copy(S.pos);f.v.set((Math.random()-.5)*14,Math.random()*10,(Math.random()-.5)*14)}}
