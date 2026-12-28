@@ -16,6 +16,7 @@ dentro il progetto Firebase di TuyJo (`youandme-b3b4c`) ma separato dal sito tui
 | `sorgenti/kit/` | Script che estraggono i pezzi dal Downtown City MegaKit (lo zip non è nella repo) e prove di strada. |
 | `strumenti/editor/` | Lavagna del percorso (`index.html`), `estrai.js` (legge il percorso dal gioco con Playwright), `innesta_note.py` (versione con le note allo schianto) e l'archivio delle modifiche già applicate. |
 | `strumenti/ritocchi-gia-applicati/` | Script di grafica e della città già applicati ai sorgenti: tenuti come storia, **non rilanciarli**. |
+| `strumenti/pubblica/` | Script che collega GitHub a Firebase per la pubblicazione automatica (una volta sola). |
 | `prove/snowboard/` | Discesa in snowboard, prova a parte non ancora nel gioco (vedi `LEGGIMI.txt`). |
 
 ## Rifare il gioco
@@ -29,21 +30,13 @@ Il risultato va in `public/`. Il commit include sempre anche `public/`, così qu
 
 ## Pubblicare
 
-Una volta sola, la prima volta (dalla console Firebase e dal terminale):
+Automatico: quando `public/` cambia su `main`, GitHub Actions (`.github/workflows/pubblica.yml`) pubblica il gioco
+su https://gioco.tuijo.app. L'esito si vede nella scheda **Actions** della repo, da dove si può anche rilanciare.
 
-1. [Console Firebase](https://console.firebase.google.com/project/youandme-b3b4c/hosting/sites) → Hosting → **Aggiungi un altro sito** → ID del sito `tuijo-gioco`.
-   Se l'ID è già preso da qualcun altro, scegline un altro e scrivilo in `.firebaserc` al posto di `tuijo-gioco`.
-2. Nel sito nuovo → **Aggiungi dominio personalizzato** → `gioco.tuijo.app`. Firebase mostra i record DNS
-   (di solito un TXT per la verifica e un A o CNAME): vanno aggiunti dove è gestito il DNS di tuijo.app.
-   Il certificato HTTPS arriva da solo, di solito in qualche ora.
-3. Dal terminale, nella cartella della repo: `firebase login` (se serve), poi `firebase use default`.
+Non ci sono chiavi: Google accetta solo il ramo `main` di questa repo. Il collegamento si prepara una volta sola
+in Google Cloud Shell con `strumenti/pubblica/prepara_firebase.sh` (fatto il 2026-12-28).
 
-Ogni volta:
-
-```sh
-sh build.sh
-firebase deploy --only hosting:gioco
-```
+A mano, se serve: `firebase deploy --only hosting:gioco`.
 
 `firebase.json` qui dentro contiene **solo** il sito del gioco: niente regole, funzioni, Firestore o Storage,
 e il target `gioco` punta solo al sito `tuijo-gioco`. Il deploy del gioco non può toccare tuijo.app,
