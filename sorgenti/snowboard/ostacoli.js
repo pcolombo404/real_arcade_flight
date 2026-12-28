@@ -4,9 +4,10 @@
 // nome = come si chiama nei punti, on = false finché non è pronto (il tronco ancora in piedi).
 const RAIL=[];
 const TIPI={box:{nome:'box',presa:.62,eq:[.5,.45],pm:1},tubo:{nome:'tubo',presa:.42,eq:[.8,.6],pm:1},corrimano:{nome:'corrimano',presa:.6,eq:[.7,.5],pm:1.2},muretto:{nome:'muretto',presa:.75,eq:[.5,.45],pm:1},
+ chioschi:{nome:'tetto dei chioschi',presa:1.5,su:1.7,giu:.8,eq:[.4,.4],pm:1.3},
  tronco:{nome:'tronco',presa:.85,eq:[.45,.45],pm:1.2},cavo:{nome:'cavo della seggiovia',presa:2.4,su:1.6,giu:.9,eq:[.4,.42],pm:.7}};
-function aggiungiRail(pts,tipo){const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+pts[i].distanceTo(pts[i-1]));const len=cum[cum.length-1];
- const T=TIPI[tipo],R=Object.assign({su:.45,giu:.3,on:true},T,{pts,cum,len,tipo,a:pts[0],b:pts[pts.length-1]});R.dir=R.b.clone().sub(R.a).normalize();RAIL.push(R);return R}
+function aggiungiRail(pts,tipo,altro){const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+pts[i].distanceTo(pts[i-1]));const len=cum[cum.length-1];
+ const T=TIPI[tipo],R=Object.assign({su:.45,giu:.3,on:true},T,altro,{pts,cum,len,tipo,a:pts[0],b:pts[pts.length-1]});R.dir=R.b.clone().sub(R.a).normalize();RAIL.push(R);return R}
 function tratto(R,t){const L=clamp(t,0,1)*R.len;let i=1;while(i<R.pts.length-1&&R.cum[i]<L)i++;return [i,(L-R.cum[i-1])/(R.cum[i]-R.cum[i-1])]}
 const railP=(R,t)=>{const [i,f]=tratto(R,t);return R.pts[i-1].clone().lerp(R.pts[i],f)};
 const railD=(R,t)=>{const [i]=tratto(R,t);return R.pts[i].clone().sub(R.pts[i-1]).normalize()};
@@ -21,7 +22,7 @@ function salda(g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().inve
   const o=new THREE.Mesh(G2,m);o.castShadow=o.receiveShadow=true;g.add(o)}return g}
 
 // ---------- rail fatti dall'uomo: box di plastica, tubo, corrimano e muretto di città ----------
-function faiRail(s0,s1,d,su0,su1,tipo){const a=sullaNeve(s0,d,su0),b=sullaNeve(s1,d,su1),R=aggiungiRail([a,b],tipo),g=new THREE.Group();sc.add(g);TRATTI.push({s0,s1,o:g,lontano:600});
+function faiRail(s0,s1,d,su0,su1,tipo,altro){const a=sullaNeve(s0,d,su0),b=sullaNeve(s1,d,su1),R=aggiungiRail([a,b],tipo,altro),g=new THREE.Group();sc.add(g);TRATTI.push({s0,s1,o:g,lontano:600});
  if(tipo==='box'||tipo==='muretto'){const L=R.len,o=new THREE.Group();o.position.copy(a);o.lookAt(b);g.add(o);
   if(tipo==='box'){// piano di plastica bianca con i fianchi a fasce gialle e scure, gambe di ferro, tappo rosso in testa
    box(.62,.06,L,LUCIDO(0xf8f6f2,70,0xffffff),0,-.03,L/2,o);box(.66,.26,L,GIALLO,0,-.19,L/2,o);
@@ -31,13 +32,20 @@ function faiRail(s0,s1,d,su0,su1,tipo){const a=sullaNeve(s0,d,su0),b=sullaNeve(s
  else{const cor=tipo==='corrimano';tubo(a,b,.055,cor?LUCIDO(0x2f4f46,70,0xaaaaaa):LUCIDO(0xd9483b,90,0xffffff),10,g);
   const n=cor?9:3;for(let k=0;k<n;k++){const p=a.clone().lerp(b,.06+.88*k/(n-1)),gy=quota(p.x,p.z);tubo(V3(p.x,gy-.2,p.z),p,cor?.035:.045,FERRO,6,g);if(!cor){const pl=box(.9,.06,.25,FERRO,p.x,gy+.02,p.z,g);pl.rotation.y=Math.atan2(R.dir.x,R.dir.z)+Math.PI/2}}
   for(const p of [a,b]){const c=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),FERRO);c.position.copy(p);g.add(c)}}
- salda(g);const xc=a.x+(d<0?-3:3);cartello(String(++faiRail.n),'rail',xc,quota(xc,a.z+5),a.z+5,0);return R}
+ salda(g);const xc=a.x+(d<0?-3:3);if(!(altro&&altro.muto))cartello(String(++faiRail.n),'rail',xc,quota(xc,a.z+5),a.z+5,0);return R}
 faiRail.n=0;
 faiRail(305.5,334,-4,.3,2.05,'box');      // dopo la rampetta: il box resta quasi in piano mentre la neve scende, alla fine sei a 2 m
 faiRail(647.5,684,4,1.05,1.05,'tubo');    // il tubo corre parallelo alla neve a un metro
+// transfer: dove finisce il tubo ce n'è un altro, dopo un vuoto di 6 metri e mezzo (chi arriva in aria si aggancia da più lontano)
+const VOLO_SU={presa:1.5,su:1.9,giu:.6,muto:1};
+faiRail(690.5,728,4,.75,1,'tubo',{presa:.8,su:1.2,giu:.6,muto:1});
 faiRail(2085.5,2114,6,.3,1.9,'box');
-faiRail(3022.5,3052,-4,1.05,1.05,'corrimano');
-faiRail(3081.5,3108,4,.35,1.3,'muretto');
+faiRail(2385.5,2416,-31,.3,1.3,'box');
+faiRail(3319.5,3350,-25,.3,1.6,'box');                       // nella grotta
+// secondo bivio, ramo dei transfer: dal salto al rail in aria, da quello al prossimo, poi quello di fianco (salta con la cloche a destra), poi salto sul box
+faiRail(3277,3311,25,2.7,2.3,'tubo',VOLO_SU);faiRail(3318,3356,25,2,1.7,'tubo',VOLO_SU);faiRail(3341,3405,28.3,2,1.1,'tubo',VOLO_SU);faiRail(3436.5,3474,25,2,1,'box',VOLO_SU);
+faiRail(4352.5,4382,-4,1.05,1.05,'corrimano');
+faiRail(4411.5,4438,4,.35,1.3,'muretto');
 
 // ---------- I TRONCHI CHE CADONO: un larice secco in piedi dentro la pista; quando arrivi si spezza, cade verso valle e diventa un rail ----------
 const TRONCHI=[];
@@ -55,11 +63,12 @@ function faiTronco(s0,s1,d){const a=sullaNeve(s0,d,1.05),b=sullaNeve(s1,d,.95),R
  // z = lungo il tronco, y = il bordo di sopra quando è a terra (da ritto guarda a monte)
  const verso=(z,su)=>{const x=su.clone().cross(z).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,z.clone().cross(x),z))};
  const giu=verso(R.dir,V3(0,1,0)),ritto=verso(V3(.02,1,.04).normalize(),V3(0,0,1));
- salda(g);const K={R,g,giu,ritto,s0,s1,t:-1,rimetti(){this.t=-1;R.on=false;g.quaternion.copy(ritto)}};K.rimetti();TRONCHI.push(K);TRATTI.push({s0,s1,o:g,lontano:700});return K}
+ salda(g);const K={R,g,giu,ritto,s0,s1,d,t:-1,rimetti(){this.t=-1;R.on=false;g.quaternion.copy(ritto)}};K.rimetti();TRONCHI.push(K);TRATTI.push({s0,s1,o:g,lontano:700});return K}
 faiTronco(952.5,981,3);faiTronco(2086.5,2116,-6);faiTronco(2138.5,2168,0);
+faiTronco(2270.5,2301,-25);faiTronco(2386.5,2418,-21);faiTronco(2516.5,2549,-25);   // il ramo dei tronchi del primo bivio
 const CADUTA=1.7;   // secondi per venire giù
-function giroTronchi(dt,s){for(const K of TRONCHI){
- if(K.t<0){if(s>K.s0-85&&s<K.s1){K.t=0;consiglio('Cade un albero: saltaci sopra!')}else continue}
+function giroTronchi(dt,s,dd){for(const K of TRONCHI){
+ if(K.t<0){if(s>K.s0-85&&s<K.s1){K.t=0;if(isola(K.s0)<1||dd*K.d>0)consiglio('Cade un albero: saltaci sopra!')}else continue}
  if(K.t>=CADUTA+.5)continue;const prima=K.t;K.t+=dt;
  const u=K.t/CADUTA,a=u<1?Math.pow(u,2.6):1-.05*Math.sin(Math.PI*clamp((K.t-CADUTA)/.5,0,1));   // parte piano, accelera, un piccolo rimbalzo
  K.g.quaternion.copy(K.ritto).slerp(K.giu,a);
@@ -86,5 +95,20 @@ function faiSeggiovia(s0,piloni,s1){const VERDE=LUCIDO(0x3f6b5a,30,0x777777),g=n
   if(h>3){for(let k=1;k<6;k++)box(.5,.05,.05,FERRO,x,gy+k*(y-gy)/6,z+.3,g);box(1.4,.12,.6,BIANCO,x,y+.2,z,g)}}
  salda(g);for(const c of sedie)g.add(c)}
 faiSeggiovia(1697,[[1748,8.5],[1805,7]],1866);
-faiSeggiovia(2749,[[2802,8]],2870);
+faiSeggiovia(3609,[[3662,8]],3730);
 function giroSeggiovia(t){for(const [c,q] of OSC){c.rotation.z=Math.sin(t*.9+q)*.05;c.rotation.x=Math.sin(t*.7+q*2)*.04}}
+
+// ---------- LA GROTTA DI GHIACCIO: il ramo di sinistra del secondo bivio passa sotto il ghiacciaio ----------
+const COLONNE=[[3300,-19.5],[3308,-31],[3378,-29],[3392,-20],[3424,-27]];   // colonne di ghiaccio da schivare
+{const S0=3272,S1=3462,g=new THREE.Group();sc.add(g);TRATTI.push({s0:S0,s1:S1,o:g,lontano:700});const N=14,P=[],C=[],I=[],a=col(0x8fd3e6),b=col(0x3a93b8),n=col(0xf1f7fc),c=new THREE.Color(),R=[];
+ for(let s=S0;s<=S1;s+=5)R.push(s);
+ R.forEach((s,j)=>{const bocca=j===0||j===R.length-1;for(const est of [0,1])for(let i=0;i<=N;i++){const t=Math.PI*i/N,k=1+(bocca?0:(h2(i+est*40,j)-.5)*.16),rx=(est?17:13.4)*k,ry=(est?14:9.5)*k,x=cx(s)-25-Math.cos(t)*rx,y=quota(cx(s)-25,-s)-1.2+Math.sin(t)*ry;
+   P.push(x,y,-s);if(est)c.copy(n);else c.copy(a).lerp(b,h2(i*3,j*5)*.8);C.push(c.r,c.g,c.b)}});
+ const m=2*(N+1);for(let j=0;j<R.length-1;j++)for(const e of [0,N+1])for(let i=0;i<N;i++){const p=j*m+e+i;I.push(p,p+1,p+m,p+1,p+m+1,p+m)}
+ for(const j of [0,R.length-1])for(let i=0;i<N;i++){const p=j*m+i,q=p+N+1;I.push(p,p+1,q,p+1,q+1,q)}   // le due bocche
+ const G0=new THREE.BufferGeometry();G0.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G0.setAttribute('color',new THREE.Float32BufferAttribute(C,3));G0.setIndex(I);const G1=G0.toNonIndexed();G1.computeVertexNormals();
+ const o=new THREE.Mesh(G1,new THREE.MeshPhongMaterial({vertexColors:true,side:THREE.DoubleSide,flatShading:true,shininess:70,specular:col(0x88bbcc),emissive:col(0x1d5670)}));o.receiveShadow=true;g.add(o);
+ const gh=new THREE.MeshPhongMaterial({color:col(0xa9e2f0),shininess:90,specular:col(0xffffff),emissive:col(0x1f5f78),flatShading:true}),L=[],q=new THREE.Object3D();
+ for(let i=0;i<130;i++){const s=S0+3+h2(i,1)*(S1-S0-6),t=.55+h2(i,2)*2;L.push([cx(s)-25-Math.cos(t)*12.6,quota(cx(s)-25,-s)-1+Math.sin(t)*9,-s,.6+h2(i,3)*1.7])}
+ const im=new THREE.InstancedMesh(new THREE.ConeGeometry(.28,1.6,5).rotateX(Math.PI).translate(0,-.6,0),gh,L.length);L.forEach((p,i)=>{q.position.set(p[0],p[1],p[2]);q.scale.set(1,p[3],1);q.updateMatrix();im.setMatrixAt(i,q.matrix)});g.add(im);
+ for(const [s,d] of COLONNE){const x=cx(s)+d,y=quota(x,-s);for(const [r0,r1,y0,y1] of [[1.1,.5,-.3,3.2],[.5,1.3,3.2,10]]){const k=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,y1-y0,7).translate(0,(y0+y1)/2,0),gh);k.position.set(x,y,-s);k.castShadow=true;g.add(k)}}}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Discesa in snowboard</title>
-<meta name="claude:search" content="Ultimo quadro di un gioco 3D nel browser in stile illustrato a facce piatte: dopo l'atterraggio al rifugio in alta quota si scende dall'aereo e si fa una lunga discesa in snowboard: salti, rail, tronchi che cadono, curvoni, i cavi di una vecchia seggiovia, fino a Milano, in piazza Duomo. Trick in aria (giri, front flip, back flip, presa), punti e combo. Comandi con le frecce e i tasti A e D, con la cloche sullo schermo o col telefono.">
+<meta name="claude:search" content="Ultimo quadro di un gioco 3D nel browser in stile illustrato a facce piatte: dopo l'atterraggio al rifugio in alta quota si scende dall'aereo e si fa una lunga discesa in snowboard: salti, rail, transfer, tronchi che cadono, crepacci, bivi, curvoni, i cavi di una vecchia seggiovia, poi Barcellona: la Rambla fino a plaça Catalunya. Trick in aria (giri, front flip, back flip, presa), punti e combo. Comandi con le frecce e i tasti A e D, con la cloche sullo schermo o col telefono.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>@@FONT@@</style>
 <style>@@CSS@@
@@ -30,13 +30,14 @@
 <button id="imp" class="p" aria-label="Impostazioni">⚙</button>
 <div id="cl" class="p"><div id="pad"><div id="pomo"></div></div><div class="t">Cloche</div></div>
 <div id="pd" class="p"><button id="ps">A<small>Trick</small></button><button id="pdx">D<small>Salto</small></button><div class="t">Bottoni</div></div>
-<div id="menu" class="p" hidden><h2>Pausa</h2><button id="rifai">Ricomincia la discesa</button><h3>Riparti da</h3><div class="da"><button data-da="2">Curvoni</button><button data-da="3">Seggiovia</button><button data-da="4">Tronchi</button><button data-da="7">Milano</button></div><button id="aereo" onclick="event.stopPropagation();location.href='index.html'">Torna all'aereo</button><button id="chiudi">Continua</button></div>
-<div id="msg" class="p"><h1 id="msgT">Giù dal rifugio</h1><p id="msgP">Sei atterrato in quota: lascia l'aereo e scendi a valle con lo snowboard. Salti, rail, tronchi che cadono, i cavi della vecchia seggiovia, e in fondo Milano: si finisce in piazza Duomo.</p>
+<div id="menu" class="p" hidden><h2>Pausa</h2><button id="rifai">Ricomincia la discesa</button><h3>Riparti da</h3><div class="da"><button data-da="2">Curvoni</button><button data-da="3">Seggiovia</button><button data-da="5">Primo bivio</button><button data-da="7">Crepaccio</button><button data-da="8">Secondo bivio</button><button data-da="12">La Rambla</button></div><button id="aereo" onclick="event.stopPropagation();location.href='index.html'">Torna all'aereo</button><button id="chiudi">Continua</button></div>
+<div id="msg" class="p"><h1 id="msgT">Giù dal rifugio</h1><p id="msgP">Sei atterrato in quota: lascia l'aereo e scendi a valle con lo snowboard. Crepacci da saltare, transfer sui rail, tronchi che cadono, due bivi, i cavi della seggiovia, e in fondo Barcellona: giù per la Rambla fino a plaça Catalunya.</p>
 <div id="istr"><h3>Comandi</h3><ul>
 <li><b>Cloche di lato</b>: curvi. In aria, col bottone <b>A</b> premuto, giri su te stesso.</li>
 <li><b>Cloche avanti</b>: ti accucci e vai più forte. In aria con <b>A</b>: front flip.</li>
 <li><b>Cloche indietro</b>: freni. In aria con <b>A</b>: back flip.</li>
 <li><b>D</b> (bottone destro, o spazio): tieni premuto per caricare, lascia per saltare.</li>
 <li><b>A</b> con la cloche al centro: prendi la tavola. Su rail, tronchi e cavi: boardslide.</li>
+<li>Da un rail salta con la <b>cloche di lato</b> per passare a quello vicino.</li>
 </ul><p class="sub">Atterra dritto: se lasci A la rotazione si chiude da sola sul mezzo giro più vicino.</p></div>
 <button id="vai">Scendi</button><button id="daccapo" hidden>Ricomincia il gioco da Milano</button></div>
