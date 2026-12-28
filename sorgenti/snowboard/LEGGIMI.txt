@@ -1,13 +1,13 @@
-Discesa in snowboard, l'ultimo quadro del gioco: dal rifugio delle Alpi a piazza Duomo, ~3,4 km, ~3'20".
+Discesa in snowboard, l'ultimo quadro del gioco: dal rifugio delle Alpi a Barcellona, plaça Catalunya, ~4,8 km, ~4'35".
 Pagina a parte (public/snowboard.html): si carica dopo l'atterraggio al rifugio (sorgenti/alpi) o dalle Impostazioni. Il tempo di volo arriva con sessionStorage 'volo-finito'.
-- pista.js = stile illustrato, pista (PEND = pendenza a tratti, CENTRO = curve, BK = sopraelevazione, SALTI, quota(x,z)), neve, alberi, reti, rifugio, striscioni. TRATTI/accendi(s) = si disegna solo quello che è vicino.
-- ostacoli.js = tutto quello su cui si scivola (RAIL, TIPI: box, tubo, corrimano, muretto, tronco, cavo), i tronchi che cadono (TRONCHI), le due seggiovie.
-- citta.js = Milano: palazzi col kit Quaternius, Duomo, tram, transenne, gente, luminarie, albero, coriandoli. build.py prende kit e Duomo da sorgenti/gioco/game.js.
+- pista.js = stile illustrato, pista (PEND = pendenza a tratti, CENTRO = curve, BK = sopraelevazione, SALTI, quota(x,z)), neve, alberi, reti, rifugio, striscioni. TRATTI/accendi(s) = si disegna solo quello che è vicino. BIVI + isola(s) = il costone che divide la pista (rami a d = ±25); CREPACCI + scavo(s,d) = le fessure e i ponti di neve; fuori(s,d) = i limiti.
+- ostacoli.js = tutto quello su cui si scivola (RAIL, TIPI: box, tubo, corrimano, muretto, tronco, cavo), i tronchi che cadono (TRONCHI), le due seggiovie. La grotta di ghiaccio. I rail con VOLO_SU si prendono in aria (transfer).
+- citta.js = Barcellona: palazzi col kit Quaternius, Colombo, platani, Boqueria, chioschi, autobus, Sagrada Família, torre Glòries, Tibidabo, piazza, gente, coriandoli. build.py prende kit e torri da sorgenti/gioco/game.js.
 - rider.js = lo snowboarder (piedi fermi, ginocchia e gomiti con IK) e la tavola. RIDER.P = parametri della posa.
 - gioco.js = fisica (neve, aria, rail, cadute), OSTACOLI (piloni e tram), SEZ (pezzi della discesa e ripartenze), trick e punti, telecamera, HUD, menu. Nomi drag, ped, S, missione, parti, apriMenu, window.aereo={ servono a innesta_cloche.py.
 - aereo_steam.js = l'aereo parcheggiato. three.js è quello di sorgenti/gioco/.
 - Build: sh build.sh dalla radice della repo (monta la pagina e ci mette la cloche e le note).
-- Prove: ?prova=1 ferma il disegno, window.prova (giro, foto, vista, metti, pilota, cmd=[x,y,A,D]); ?auto=1 pilota automatico.
+- Prove: ?prova=1 ferma il disegno, window.prova (giro, foto, vista, metti, pilota, cmd=[x,y,A,D]); ?auto=1 pilota automatico. prova.ramo(-1/1) sceglie il ramo dei bivi.
   Provare sempre anche un salto senza il bottone A, sulla pagina già montata (una funzione delle note una volta ne copriva una del gioco).
 Comandi: cloche di lato curvi, avanti ti accucci, indietro freni; D tieni e lascia = salto caricato; A in aria + cloche = giri/front flip/back flip, A al centro = presa; A sul rail = boardslide.
 Lasciando A la rotazione si chiude da sola sul mezzo giro più vicino nel verso in cui giri. Atterraggio storto oltre ~45° (giro) o ~50° (flip) = caduta e si riparte.

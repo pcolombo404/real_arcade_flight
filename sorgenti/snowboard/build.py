@@ -1,5 +1,5 @@
 """Monta la pagina dello snowboard. Uso: python3 -I build.py <cartella con i sorgenti e three.js> <game.js> <uscita.html>
-Dal gioco dell'aereo (game.js) prende i pezzi del kit della città, le funzioni che fanno i palazzi e il Duomo."""
+Dal gioco dell'aereo (game.js) prende i pezzi del kit della città, le funzioni che fanno i palazzi e le torri di Barcellona."""
 import json,sys,pathlib
 d=pathlib.Path(sys.argv[1]);G=pathlib.Path(sys.argv[2]).read_text();o=sys.argv[3]
 r=lambda f:(d/f).read_text()
@@ -14,8 +14,8 @@ citta='\n'.join(['// pezzi e trame del Downtown City MegaKit di Quaternius (CC0,
  fra('// ---------- PALAZZI COL DOWNTOWN CITY MEGAKIT','// i pezzi di un palazzo generico, in coordinate del mondo'),
  'const kitCasa=P=>P.mods;   // qui le facciate si preparano in citta.js',
  fra('// le copie dei pezzi per tutti i palazzi vicini','const matTettoK='),
- riga('const CELLA=70,'),riga('const sB='),riga('const sC='),riga('const sP='),'const FAMOSI=[];',
- fra('// IL DUOMO DI MILANO:','for(let i=FAMOSI.length-1;')])
+ riga('const CELLA=70,'),riga('const pila='),riga('const ogiva='),riga('const sB='),riga('const sC='),riga('const sP='),riga('const sO='),riga('const sT='),
+ 'const FAMOSI=[',fra(" {n:'Torre Mapfre e Hotel Arts"," {n:'Hotel Vela"),riga(" {n:'Torre Glòries"),'];'])
 t=r('testa.html').replace('@@FONT@@',r('font.css')).replace('@@CSS@@',r('gioco.css'))
 aereo='const AEREO=(()=>{\n'+r('aereo_steam.js')+'\nreturn ae})();\n'
 js='\n'.join([r('pista.js'),r('ostacoli.js'),citta,r('citta.js'),aereo+r('rider.js'),r('gioco.js')])

@@ -2261,7 +2261,7 @@ function avanti(){if(S.fase==='pronto'){S.fase='volo';$('msg').hidden=true;S.cal
 function fine(){S.fase='fine';const T=S.tempo+(DATI.tempo||0),m=Math.floor(T/60),s=Math.floor(T%60),u=S.urti+(DATI.urti||0);
  if(DATI.giu)try{sessionStorage.setItem('volo-finito',JSON.stringify({tempo:T,urti:u}))}catch(_){}
  $('tit').textContent='Sei atterrato al rifugio!';$('aiuto').hidden=true;
- $('via').innerHTML=(DATI.tempo?'Milano, montagna, città, traforo e Alpi: in volo per ':'Missione in montagna finita in ')+'<b>'+m+' min '+s+' s</b>, con <b>'+u+'</b> '+(u===1?'incidente':'incidenti')+'.<br><br>'+(DATI.giu?'Non è finita: si torna a Milano in snowboard, dai rail ai cavi della seggiovia fino in piazza Duomo.<br><br><b>Premi un tasto per scendere</b>':'<b>Premi un tasto per ricominciare</b>');$('msg').hidden=false}
+ $('via').innerHTML=(DATI.tempo?'Milano, montagna, città, traforo e Alpi: in volo per ':'Missione in montagna finita in ')+'<b>'+m+' min '+s+' s</b>, con <b>'+u+'</b> '+(u===1?'incidente':'incidenti')+'.<br><br>'+(DATI.giu?'Non è finita: si scende in snowboard, tra crepacci, bivi e cavi della seggiovia, fino a Barcellona.<br><br><b>Premi un tasto per scendere</b>':'<b>Premi un tasto per ricominciare</b>');$('msg').hidden=false}
 function giro(dt){
  if(S.fase==='volo'&&!S.pausa){if(S.caduto){S.caduto-=dt;if(S.caduto<=0){riparti();$('msg').hidden=true}}else{const n=Math.ceil(dt*120);for(let i=0;i<n&&!S.caduto&&S.fase==='volo';i++)passo(dt/n)}}
  disegna(dt)}
