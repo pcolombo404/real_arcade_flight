@@ -1,5 +1,6 @@
 #!/bin/sh
-# Rifà il gioco pubblicabile in public/ (index.html = il gioco, cloche.html = la pagina del telefono).
+# Rifà il gioco pubblicabile in public/ (index.html = il gioco, cloche.html = la pagina del telefono,
+# snowboard.html = la discesa in snowboard).
 # Catena: game.js + head.html -> villaggio (extra) -> Alpi (seconda missione) -> three.js -> stile illustrato -> cloche.
 # Uso, dalla cartella della repo:  sh build.sh        Serve solo python3.
 set -e
@@ -18,6 +19,13 @@ open(W+'/base.html','w').write(h+'<script>'+t+'</script>\n<script>'+g+'</script>
 python3 -I "$S/gioco/illustra_gioco.py" "$W/base.html" "$S/gioco/fredoka.woff2" "$W/out.html"
 python3 -I "$S/cloche/innesta_cloche.py" "$W/out.html" "$W/index.html"
 
+# la discesa in snowboard: pagina a parte (si carica solo se la scegli dalle Impostazioni), con la stessa cloche
+mkdir "$W/snow"
+cp "$R"/prove/snowboard/sorgenti/* "$S/gioco/three.js" "$W/snow/"
+python3 -I "$W/snow/build.py" "$W/snow" "$W/snow.html"
+mkdir "$W/fatto"
+python3 -I "$S/cloche/innesta_cloche.py" "$W/snow.html" "$W/fatto/snowboard.html"
+
 mkdir -p "$R/public"
-cp "$W/index.html" "$W/cloche.html" "$R/public/"
-echo "fatto: public/index.html ($(wc -c < "$R/public/index.html") byte) e public/cloche.html"
+cp "$W/index.html" "$W/cloche.html" "$W/fatto/snowboard.html" "$R/public/"
+echo "fatto: public/index.html ($(wc -c < "$R/public/index.html") byte) public/cloche.html e public/snowboard.html"

@@ -41,7 +41,7 @@ dal 2026-12-28 vive qui. Struttura, build e pubblicazione: vedi README.md.
 
 ## In sospeso
 
-- Snowboard (`prove/snowboard/`): prova a parte, in attesa del parere di paolo; se piace va dopo
+- Snowboard (`prove/snowboard/`): prova, pagina a parte `public/snowboard.html` fatta da build.sh e aperta da Impostazioni; in attesa del parere di paolo; se piace va dopo
   l'atterraggio delle Alpi, anche con caricamento separato.
 - paolo non ha ancora dato un parere sui colori del traforo né sull'ultimo giro di grafica.
 - Idee non fatte: lago della diga piatto da sistemare; dopo il traforo l'aereo che diventa piccolo e vola

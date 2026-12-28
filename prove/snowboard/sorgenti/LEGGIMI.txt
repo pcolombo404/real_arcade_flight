@@ -1,10 +1,10 @@
 Discesa in snowboard (prova a parte, 2026-12-27). Dopo l'atterraggio al rifugio si scende dall'aereo e si fa la pista: 3 salti, 2 rail.
-Non è ancora dentro il gioco: prima la prova la deve approvare paolo (se serve, può diventare un livello con il suo caricamento separato).
+È una pagina a parte (public/snowboard.html) che si apre dalle Impostazioni del gioco; non è nella missione: prima la prova la deve approvare paolo.
 - pista.js = stile illustrato (copiato da montagna/sorgenti/scena.js), pista (PEND = pendenza a tratti, CENTRO = curve, SALTI, quota(x,z)), neve, alberi, reti, rail (RAIL), rifugio, Partenza/Arrivo.
 - rider.js = lo snowboarder (personaggio nostro, a pezzi che si ricalcolano: piedi fermi, ginocchia e gomiti con IK) e la tavola. RIDER.P = parametri della posa.
 - gioco.js = fisica (neve, aria, rail, cadute), trick e punti, telecamera, HUD, menu. Nomi drag, ped, S, missione, parti, apriMenu, window.aereo={ servono a innesta_cloche.py.
-- aereo_steam.js = l'aereo parcheggiato (copiato dalla montagna). three.js preso da ../../sorgenti/three.js.
-- Build: copiare three.js accanto, poi python3 -I build.py <cartella sorgenti> ../snowboard.html; col telefono: innesta_cloche.py snowboard.html snowboard-con-cloche.html (scrive cloche.html accanto).
+- aereo_steam.js = l'aereo parcheggiato (copiato dalla montagna). three.js è quello di sorgenti/gioco/.
+- Build: sh build.sh dalla radice della repo (monta la pagina e ci mette la cloche).
 - Prove: ?prova=1 ferma il disegno, window.prova (giro, foto, vista, metti, cmd=[x,y,A,D]); ?auto=1 pilota automatico (discesa intera in ~59 s, tutti i salti e i rail).
 Comandi: cloche di lato curvi, avanti ti accucci, indietro freni; D tieni e lascia = salto caricato; A in aria + cloche = giri/front flip/back flip, A al centro = presa; A sul rail = boardslide.
 Lasciando A la rotazione si chiude da sola sul mezzo giro più vicino nel verso in cui giri. Atterraggio storto oltre ~45° (giro) o ~50° (flip) = caduta e si riparte.
