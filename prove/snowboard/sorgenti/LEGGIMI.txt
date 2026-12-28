@@ -8,3 +8,4 @@ Discesa in snowboard (prova a parte, 2026-12-27). Dopo l'atterraggio al rifugio 
 - Prove: ?prova=1 ferma il disegno, window.prova (giro, foto, vista, metti, cmd=[x,y,A,D]); ?auto=1 pilota automatico (discesa intera in ~59 s, tutti i salti e i rail).
 Comandi: cloche di lato curvi, avanti ti accucci, indietro freni; D tieni e lascia = salto caricato; A in aria + cloche = giri/front flip/back flip, A al centro = presa; A sul rail = boardslide.
 Lasciando A la rotazione si chiude da sola sul mezzo giro più vicino nel verso in cui giri. Atterraggio storto oltre ~45° (giro) o ~50° (flip) = caduta e si riparte.
+Rail: il segno dell'equilibrio va dove spingi la cloche. Se lo perdi scivoli giù di lato e continui (niente caduta), senza i punti del rail e la combo.
