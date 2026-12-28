@@ -11,7 +11,8 @@ dal 2026-12-28 vive qui. Struttura, build e pubblicazione: vedi README.md.
 - `illustra_gioco.py` e `innesta_cloche.py` fanno sostituzioni che devono comparire una volta sola:
   non duplicare righe come `// ---------- DISEGNO ----------`, e non rinominare `drag`, `ped`, `S`,
   `missione`, `parti`, `apriMenu`, `window.aereo={` (servono alla cloche).
-- Deploy solo con `firebase deploy --only hosting:gioco`. Questa repo non deve mai contenere regole,
+- Deploy automatico da GitHub Actions quando `public/` cambia su `main`: unire su `main` = mettere online.
+  Il comando resta solo `firebase deploy --only hosting:gioco`. Questa repo non deve mai contenere regole,
   funzioni o altri siti del progetto `youandme-b3b4c` (lì c'è anche l'app TuyJo).
 - Grafica: solo cose gratuite, open e modificabili. Niente immagini generate con l'IA: le proposte si
   mostrano con scene fatte col motore del gioco. Le foto di paolo sono solo riferimento.
