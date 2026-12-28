@@ -8,7 +8,7 @@
 {const s=PARCHEGGIO.s,x=cx(s)+PARCHEGGIO.d,z=-s;AEREO.position.set(x,quota(x,z)+1.05,z);AEREO.rotation.y=-2.2}
 const G=9.81,AUTO=/auto=1/.test(location.search);
 const S={stato:'intro',intro:true,pausa:false,pos:V3(),psi:0,v:0,vy:0,vel:V3(),spin:0,flip:0,spinV:0,flipV:0,fakie:0,
- aria:0,presaT:0,spin0:0,R:null,rt:0,ru:0,bal:0,slide:0,railM:0,caduta:0,tempo:0,punti:0,combo:0,comboT:0,carica:0,saltoGiu:false,
+ aria:0,presaT:0,spin0:0,R:null,rt:0,ru:0,bal:0,slide:0,railM:0,giuRail:0,lasciaA:false,caduta:0,tempo:0,punti:0,combo:0,comboT:0,carica:0,saltoGiu:false,
  sx:0,sy:0,tA:false,tD:false,camDir:V3(0,0,-1),finito:false,T:0,lean:0,tocco:0,ultimo:''};
 const tasti={};const ped={a:false,d:false};let drag=null;
 // il corpo ruota attorno al baricentro (per i flip), non attorno alla tavola
@@ -44,7 +44,7 @@ function leggi(dt){let tx,ty,a,d;
 function prossimo(s){let m=null;for(const K of SALTI)if(!K.mini&&K.lip>s-2&&K.lip<s+90&&(!m||K.lip<m.s))m={s:K.lip,d:K.d};
  for(const R of RAIL){const s0=-R.a.z;if(s0>s-5&&s0<s+90&&(!m||s0<m.s))m={s:s0-6,d:R.a.x-cx(-R.a.z)}}return m}
 function pilota(){const s=-S.pos.z,d=S.pos.x-cx(s);
- if(S.stato==='rail')return [clamp(S.bal*2.5,-1,1),0,AUTO_SLIDE,false];
+ if(S.stato==='rail')return [clamp(-S.bal*2.5,-1,1),0,AUTO_SLIDE,false];
  if(S.stato==='aria'){const giro=S.vel.y>-1.5;return [giro?1:0,0,giro&&S.aria<.9,false]}
  const m=prossimo(s),dt=m?m.d:0,th=tangente(s+6)+clamp(-(d-dt)*.08,-.35,.35);
  const spinge=m&&m.s-s<70&&S.v<17?-1:0;return [clamp(ang(th-S.psi)*3,-1,1),spinge,false,false]}
@@ -66,17 +66,20 @@ function salta(forza){const n=S.stato==='rail'?V3(0,1,0):normale(S.pos.x,S.pos.z
  const base=S.stato==='rail'?S.R.dir.clone().multiplyScalar(S.ru):dirDi(S.psi).multiplyScalar(S.v).add(V3(0,S.vy,0));
  S.vel.copy(base).addScaledVector(n,3+3.4*forza);if(S.stato==='rail')S.railFine();S.pos.y+=.05;S.stato='aria';S.aria=0;S.presaT=0;S.spin0=S.spin;SPR.spara(S.pos,V3(0,.5,0),10)}
 function inAria(){S.stato='aria';S.aria=0;S.presaT=0;S.spin0=S.spin}
-function prendiRail(){if(S.saltoGiu)return false;const p=S.pos,moto=S.stato==='aria'?S.vel:dirDi(S.psi).multiplyScalar(S.v);
+function prendiRail(){if(S.saltoGiu||S.giuRail>0)return false;const p=S.pos,moto=S.stato==='aria'?S.vel:dirDi(S.psi).multiplyScalar(S.v);
  for(const R of RAIL){const q=p.clone().sub(R.a),t=q.dot(R.dir)/R.len;if(t<0||t>.92)continue;const c=R.a.clone().addScaledVector(R.dir,t*R.len);
   if(Math.hypot(p.x-c.x,p.z-c.z)>R.w+.3)continue;const dy=p.y-c.y;if(dy<-.3||dy>.45)continue;if(S.stato==='aria'&&S.vel.y>2)continue;
   const mh=V3(moto.x,0,moto.z),vh=mh.length();if(vh<2||mh.normalize().dot(V3(R.dir.x,0,R.dir.z).normalize())<.8)continue;
   S.stato='rail';S.R=R;S.rt=t;S.ru=Math.max(4,moto.dot(R.dir));S.bal=(Math.random()-.5)*.2;S.railM=0;S.slide=0;S.psi=Math.atan2(R.dir.x,-R.dir.z);
   S.spin=Math.round(S.spin/Math.PI)*Math.PI;S.flip=0;SPR.spara(p,V3(0,1,0),8,.6);return true}return false}
+// equilibrio perso: niente capitombolo, si scivola giù di lato e si continua (via i punti del rail e la combo)
+function scivola(){const R=S.R,l=Math.sign(S.bal);S.vel.copy(R.dir).multiplyScalar(S.ru*.85);S.vel.x-=R.dir.z*l*2;S.vel.z+=R.dir.x*l*2;S.vel.y+=.6;S.combo=0;S.R=null;S.giuRail=1.2;S.carica=0;avviso('Scivolato giù dal rail');SPR.spara(S.pos,V3(0,.5,0),10);inAria()}
 S.railFine=()=>{const R=S.R,m=S.railM;if(m>2){const bs=S.slideM>m*.5;trick((bs?'Boardslide':'50-50')+' sul '+(R.tipo==='box'?'box':'tubo')+' · '+m.toFixed(0)+' m',Math.round(m*(bs?45:28)))}S.R=null};
 
 function giro(dt){S.T+=dt;if(S.stato==='intro'||S.stato==='arrivo'&&S.v<.2){SPR.giro(dt);return}
  const {dGiu,dSu}=leggi(dt),p=S.pos,s=-p.z;
  if(S.stato!=='caduto'&&S.stato!=='arrivo')S.tempo+=dt;
+ if(S.giuRail>0)S.giuRail-=dt;
  if(S.comboT>0&&S.stato==='giu'){S.comboT-=dt;if(S.comboT<=0)S.combo=0}
  // carica del salto: tieni premuto, lascia per saltare
  if(dGiu&&(S.stato==='giu'||S.stato==='rail'))S.carica=.001;
@@ -106,7 +109,8 @@ function giro(dt){S.T+=dt;if(S.stato==='intro'||S.stato==='arrivo'&&S.v<.2){SPR.
   if(S.stato==='giu'&&!S.finito&&s2>1005)arrivo();
  }
  else if(S.stato==='aria'){S.aria+=dt;const v=S.vel;v.y-=G*dt;v.x*=1-.02*dt;v.z*=1-.02*dt;
-  if(S.tA){// trick: la cloche dice quale
+  if(!S.tA)S.lasciaA=false;   // se esci dal rail col bottone del boardslide ancora premuto, il trick parte solo se lo ripremi
+  if(S.tA&&!S.lasciaA&&!(S.giuRail>0)){// trick: la cloche dice quale
    const cen=Math.abs(S.sx)<.3&&Math.abs(S.sy)<.3;S.spinV+=((cen?0:S.sx*7.5)-S.spinV)*Math.min(1,dt*10);S.flipV+=((cen?0:-S.sy*6.2)-S.flipV)*Math.min(1,dt*10);if(cen)S.presaT+=dt}
   else{// senza trick la rotazione si chiude da sola sul mezzo giro più vicino
    const rs=chiudi(S.spin,S.spinV,Math.PI)-S.spin,rf=chiudi(S.flip,S.flipV,2*Math.PI)-S.flip;S.spinV+=(clamp(rs*7,-7.5,7.5)-S.spinV)*Math.min(1,dt*8);S.flipV+=(clamp(rf*7,-6.2,6.2)-S.flipV)*Math.min(1,dt*8);
@@ -119,12 +123,13 @@ function giro(dt){S.T+=dt;if(S.stato==='intro'||S.stato==='arrivo'&&S.v<.2){SPR.
  }
  else if(S.stato==='rail'){const R=S.R;S.ru+=(-G*R.dir.y-.9)*dt;S.ru=Math.max(3,S.ru);S.rt+=S.ru*dt/R.len;S.railM+=S.ru*dt;
   S.slide+=((S.tA?1:0)-S.slide)*Math.min(1,dt*10);if(S.tA)S.slideM=(S.slideM||0)+S.ru*dt;
-  S.bal+=(S.bal*1.5+Math.sin(S.T*2.7+R.len)*.55+Math.sin(S.T*5.1)*.35)*dt-S.sx*2.4*dt;
+  // equilibrio: il segno e il corpo vanno dalla parte dove spingi la cloche; il tubo è un po' più ballerino del box
+  const [cade,balla]=R.tipo==='box'?[.5,.45]:[.8,.6];S.bal+=(S.bal*cade+(Math.sin(S.T*2.7+R.len)*.55+Math.sin(S.T*5.1)*.35)*balla)*dt+S.sx*2.4*dt;
   p.copy(R.a).addScaledVector(R.dir,clamp(S.rt,0,1)*R.len);S.psi=Math.atan2(R.dir.x,-R.dir.z);
   if(Math.random()<dt*20)SPR.spara(p,V3(0,.3,0),1,.4);
   baseQ.slerp(basis(R.dir,V3(0,1,0).addScaledVector(R.dir,-R.dir.y).normalize()),Math.min(1,dt*14));
-  if(Math.abs(S.bal)>1){S.vel.copy(R.dir).multiplyScalar(S.ru);cadi('Giù dal rail!')}
-  else if(S.rt>=1){S.vel.copy(R.dir).multiplyScalar(S.ru);S.vel.y+=1;S.railFine();S.slideM=0;inAria()}}
+  if(Math.abs(S.bal)>1)scivola()
+  else if(S.rt>=1){S.vel.copy(R.dir).multiplyScalar(S.ru);S.vel.y+=1;S.lasciaA=S.tA;S.railFine();S.slideM=0;inAria()}}
  else if(S.stato==='caduto'){S.caduta+=dt;const v=S.vel;v.multiplyScalar(Math.max(0,1-2.2*dt));p.addScaledVector(v,dt);
   const hN=quota(p.x,p.z);if(p.y>hN)p.y=Math.max(hN,p.y-6*dt);else p.y=hN;
   if(S.caduta>1.7){const s2=-p.z;metti(s2+2,clamp(p.x-cx(s2),-12,12)*.6,7);avviso('Riparti!')}}
@@ -165,7 +170,7 @@ function corpo(dt){const P=RIDER.P,r=RIDER.root,p=S.pos,k=Math.min(1,dt*9);r.pos
  const aria=S.stato==='aria',rail=S.stato==='rail',cad=S.stato==='caduto';
  // la tavola gira su sé stessa (spin), si capovolge (flip), si inclina sulla lamina in curva, si mette di traverso quando freni o fai boardslide
  PERNO.rotation.set(0,0,0);PERNO.rotateY(-S.spin-S.fakie*0-(rail?S.slide*Math.PI/2:0)-(S.stato==='giu'?Math.max(0,S.sy)*.9*Math.min(1,S.v/4):0));
- PERNO.rotateZ(S.stato==='giu'?-clamp(S.lean,-.5,.5)*.8:rail?S.bal*.25:0);PERNO.rotateX(-S.flip);
+ PERNO.rotateZ(S.stato==='giu'?-clamp(S.lean,-.5,.5)*.8:rail?-S.bal*.25:0);PERNO.rotateX(-S.flip);
  if(cad){PERNO.rotateZ(-Math.min(1.3,S.caduta*4));PERNO.position.y=.85-Math.min(.7,S.caduta*2)}else PERNO.position.y=.85;
  S.tocco=Math.max(0,S.tocco-dt*2.5);
  const acc=S.carica>0?.9:S.stato==='giu'?Math.max(0,-S.sy)*.85+S.tocco*.8:aria?(S.tA?.6:.35):rail?.35:0;
