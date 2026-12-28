@@ -13,8 +13,9 @@ dentro il progetto Firebase di TuyJo (`youandme-b3b4c`) ma separato dal sito tui
 | `sorgenti/alpi/` | Seconda missione, le Alpi d'inverno. Si cambia qui, non in game.js (vedi `LEGGIMI.txt`). `prove/` = scene di prova delle proposte. |
 | `sorgenti/villaggio/` | Quadro extra "villaggio del mago" (solo da Impostazioni). Si cambia qui (vedi `LEGGIMI.txt`). |
 | `sorgenti/cloche/` | Telefono come cloche (PeerJS + QR): `innesta_cloche.py` e i pezzi che innesta. |
+| `sorgenti/note/` | Note allo schianto, per aereo e snowboard: il gioco si ferma e chiede cosa cambiare. Sul sito si accendono da Impostazioni o aprendo la pagina con `#note`; restano nel browser e si copiano con un pulsante. Nell'artefatto "Gioco dell'aereo con le note" vanno nel suo database (collezione `schianti`). |
 | `sorgenti/kit/` | Script che estraggono i pezzi dal Downtown City MegaKit (lo zip non è nella repo) e prove di strada. |
-| `strumenti/editor/` | Lavagna del percorso (`index.html`), `estrai.js` (legge il percorso dal gioco con Playwright), `innesta_note.py` (versione con le note allo schianto) e l'archivio delle modifiche già applicate. |
+| `strumenti/editor/` | Lavagna del percorso (`index.html`), `estrai.js` (legge il percorso dal gioco con Playwright) e l'archivio delle modifiche già applicate. |
 | `strumenti/ritocchi-gia-applicati/` | Script di grafica e della città già applicati ai sorgenti: tenuti come storia, **non rilanciarli**. |
 | `strumenti/pubblica/` | Script che collega GitHub a Firebase per la pubblicazione automatica (una volta sola). |
 | `prove/snowboard/` | Discesa in snowboard, prova: pagina a parte (`public/snowboard.html`), si apre da Impostazioni; non è nella missione (vedi `LEGGIMI.txt`). |
@@ -25,7 +26,7 @@ dentro il progetto Firebase di TuyJo (`youandme-b3b4c`) ma separato dal sito tui
 sh build.sh
 ```
 
-Serve solo `python3`. Catena: `game.js` + `head.html` → villaggio → Alpi → three.js → stile illustrato → cloche.
+Serve solo `python3`. Catena: `game.js` + `head.html` → villaggio → Alpi → three.js → stile illustrato → cloche → note allo schianto.
 Il risultato va in `public/`. Il commit include sempre anche `public/`, così quello che è su `main` è quello che si pubblica.
 
 ## Pubblicare
