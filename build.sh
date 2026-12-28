@@ -19,10 +19,10 @@ open(W+'/base.html','w').write(h+'<script>'+t+'</script>\n<script>'+g+'</script>
 python3 -I "$S/gioco/illustra_gioco.py" "$W/base.html" "$S/gioco/fredoka.woff2" "$W/out.html"
 python3 -I "$S/cloche/innesta_cloche.py" "$W/out.html" "$W/index.html"
 
-# la discesa in snowboard: pagina a parte (si carica solo se la scegli dalle Impostazioni), con la stessa cloche
+# la discesa in snowboard: ultimo quadro, in una pagina a parte (si carica dopo l'atterraggio delle Alpi o dalle Impostazioni), con la stessa cloche
 mkdir "$W/snow"
-cp "$R"/prove/snowboard/sorgenti/* "$S/gioco/three.js" "$W/snow/"
-python3 -I "$W/snow/build.py" "$W/snow" "$W/snow.html"
+cp "$S"/snowboard/* "$S/gioco/three.js" "$W/snow/"
+python3 -I "$W/snow/build.py" "$W/snow" "$S/gioco/game.js" "$W/snow.html"
 mkdir "$W/fatto"
 python3 -I "$S/cloche/innesta_cloche.py" "$W/snow.html" "$W/fatto/snowboard.html"
 

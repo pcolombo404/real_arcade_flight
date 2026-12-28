@@ -33,6 +33,10 @@ dal 2026-12-28 vive qui. Struttura, build e pubblicazione: vedi README.md.
   Regola: nessuna salita lunga oltre ~5-7°, l'aereo non la tiene.
 - Vento dei varchi "incazzato" (ventoBuchi 46, raffiche, metà forza in città). Dopo uno schianto vicino a
   un varco si riparte 360 m prima. Buchi della dinamite diversi a ogni partita.
+- Finale, snowboard (`sorgenti/snowboard/`, pagina a parte `public/snowboard.html`, si carica dopo l'atterraggio al rifugio):
+  ~3,4 km e ~3'20": 6 salti grandi, box e tubi, 3 tronchi che cadono e diventano rail, due serie di curvoni, due vecchie
+  seggiovie coi cavi da scivolare, poi Milano (corrimano, muretto, tram da saltare) e arrivo in piazza Duomo, fine del gioco.
+  I palazzi e il Duomo li prende build.py da `sorgenti/gioco/game.js` (se lì si rinominano, la build si ferma e lo dice).
 - Impostazioni (⚙ o Esc): ricomincia o salta a un quadro; hangar con Steam, Pizza, Tabakkata
   (localStorage `aereo-scelto`); schermo intero (F). Extra: villaggio del mago (non nella missione: paolo
   non lo vuole lì).
@@ -45,8 +49,6 @@ dal 2026-12-28 vive qui. Struttura, build e pubblicazione: vedi README.md.
 
 ## In sospeso
 
-- Snowboard (`prove/snowboard/`): prova, pagina a parte `public/snowboard.html` fatta da build.sh e aperta da Impostazioni; in attesa del parere di paolo; se piace va dopo
-  l'atterraggio delle Alpi, anche con caricamento separato.
 - paolo non ha ancora dato un parere sui colori del traforo né sull'ultimo giro di grafica.
 - Idee non fatte: lago della diga piatto da sistemare; dopo il traforo l'aereo che diventa piccolo e vola
   dentro una casa (da non fare senza che lo chieda).

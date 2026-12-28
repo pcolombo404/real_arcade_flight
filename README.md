@@ -18,7 +18,7 @@ dentro il progetto Firebase di TuyJo (`youandme-b3b4c`) ma separato dal sito tui
 | `strumenti/editor/` | Lavagna del percorso (`index.html`), `estrai.js` (legge il percorso dal gioco con Playwright) e l'archivio delle modifiche già applicate. |
 | `strumenti/ritocchi-gia-applicati/` | Script di grafica e della città già applicati ai sorgenti: tenuti come storia, **non rilanciarli**. |
 | `strumenti/pubblica/` | Script che collega GitHub a Firebase per la pubblicazione automatica (una volta sola). |
-| `prove/snowboard/` | Discesa in snowboard, prova: pagina a parte (`public/snowboard.html`), si apre da Impostazioni; non è nella missione (vedi `LEGGIMI.txt`). |
+| `sorgenti/snowboard/` | L'ultimo quadro: la discesa in snowboard dal rifugio a piazza Duomo. Pagina a parte (`public/snowboard.html`) che si carica dopo l'atterraggio delle Alpi o da Impostazioni (vedi `LEGGIMI.txt`). |
 
 ## Rifare il gioco
 

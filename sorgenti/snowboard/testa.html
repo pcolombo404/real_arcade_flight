@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
-<title>Discesa in snowboard (prova)</title>
-<meta name="claude:search" content="Prova di un livello di un gioco 3D nel browser in stile illustrato a facce piatte: dopo l'atterraggio al rifugio in alta quota si scende dall'aereo e si fa una discesa in snowboard su una pista battuta con reti arancioni, tre salti con il labbro blu e due rail (un box giallo e un tubo rosso). Trick in aria (giri, front flip, back flip, presa), punti e combo. Comandi con le frecce e i tasti A e D, con la cloche sullo schermo o col telefono.">
+<title>Discesa in snowboard</title>
+<meta name="claude:search" content="Ultimo quadro di un gioco 3D nel browser in stile illustrato a facce piatte: dopo l'atterraggio al rifugio in alta quota si scende dall'aereo e si fa una lunga discesa in snowboard: salti, rail, tronchi che cadono, curvoni, i cavi di una vecchia seggiovia, fino a Milano, in piazza Duomo. Trick in aria (giri, front flip, back flip, presa), punti e combo. Comandi con le frecce e i tasti A e D, con la cloche sullo schermo o col telefono.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>@@FONT@@</style>
 <style>@@CSS@@
@@ -9,30 +9,34 @@
 #trick{top:84px;left:50%;transform:translateX(-50%);text-align:center;padding:10px 22px;white-space:nowrap;pointer-events:none}
 #trick b{display:block;font-size:26px;font-weight:600;line-height:1.1}#trick span{color:var(--red);font-weight:600;font-size:19px}
 #trick.vai{animation:tr .35s ease-out}@keyframes tr{from{transform:translateX(-50%) scale(.7);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
-#combo{top:16px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;border-color:transparent;font-weight:600;padding:6px 16px;font-size:20px}
+#combo{top:76px;left:16px;background:var(--red);color:#fff;border-color:transparent;font-weight:600;padding:6px 16px;font-size:20px}
 #eq{bottom:150px;left:50%;transform:translateX(-50%);width:min(320px,60%);padding:10px 14px;text-align:center}
 #eqB{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--red),#f2b632 30%,#7cc35a 45%,#7cc35a 55%,#f2b632 70%,var(--red))}
 #eqP{position:absolute;top:-5px;width:6px;height:24px;margin-left:-3px;border-radius:3px;background:var(--ink)}
 #pd button small{display:block;font-size:13px;font-weight:500;opacity:.8}
 #msg ul{margin:6px 0 4px;padding-left:20px}#msg li{margin:3px 0}
 #vai{display:block;width:100%;font:600 20px Fredoka,sans-serif;color:#fff;background:var(--red);border:0;border-radius:16px;min-height:52px;margin-top:14px;cursor:pointer}
+#daccapo{display:block;width:100%;font:600 18px Fredoka,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:16px;min-height:48px;margin-top:10px;cursor:pointer}
+.da{display:grid;grid-template-columns:1fr 1fr;gap:8px}#liv{pointer-events:none}
+@media(max-width:760px){#liv{top:76px}#combo{top:auto;bottom:170px;left:auto;right:16px}#trick{top:130px}#eq{bottom:190px}#dati{gap:10px;padding:8px 12px}#dati b{font-size:22px;min-width:0}}
 </style>
 </head><body>
 <div id="bianco"></div><div id="vign"></div>
 <div id="dati" class="p"><span><b id="vel">0</b> km/h</span><span><b id="pti">0</b> punti</span><span><b id="tem">0:00</b></span></div>
 <div id="combo" class="p" hidden>Combo <span id="comboN">×2</span></div>
+<div id="liv" class="p" hidden></div>
 <div id="trick" class="p" hidden><b id="trN"></b><span id="trP"></span></div>
 <div id="eq" class="p" hidden><div id="eqB"><div id="eqP"></div></div><div class="t">Equilibrio: tieni il segno nel verde con la cloche</div></div>
 <button id="imp" class="p" aria-label="Impostazioni">⚙</button>
 <div id="cl" class="p"><div id="pad"><div id="pomo"></div></div><div class="t">Cloche</div></div>
 <div id="pd" class="p"><button id="ps">A<small>Trick</small></button><button id="pdx">D<small>Salto</small></button><div class="t">Bottoni</div></div>
-<div id="menu" class="p" hidden><h2>Pausa</h2><button id="rifai">Ricomincia la discesa</button><button id="aereo" onclick="event.stopPropagation();location.href='index.html'">Torna all'aereo</button><button id="chiudi">Continua</button></div>
-<div id="msg" class="p"><h1 id="msgT">Giù dal rifugio</h1><p id="msgP">Sei atterrato in quota: lascia l'aereo e scendi a valle con lo snowboard. Tre salti, due rail, e tutti i trick che riesci a chiudere.</p>
+<div id="menu" class="p" hidden><h2>Pausa</h2><button id="rifai">Ricomincia la discesa</button><h3>Riparti da</h3><div class="da"><button data-da="2">Curvoni</button><button data-da="3">Seggiovia</button><button data-da="4">Tronchi</button><button data-da="7">Milano</button></div><button id="aereo" onclick="event.stopPropagation();location.href='index.html'">Torna all'aereo</button><button id="chiudi">Continua</button></div>
+<div id="msg" class="p"><h1 id="msgT">Giù dal rifugio</h1><p id="msgP">Sei atterrato in quota: lascia l'aereo e scendi a valle con lo snowboard. Salti, rail, tronchi che cadono, i cavi della vecchia seggiovia, e in fondo Milano: si finisce in piazza Duomo.</p>
 <div id="istr"><h3>Comandi</h3><ul>
 <li><b>Cloche di lato</b>: curvi. In aria, col bottone <b>A</b> premuto, giri su te stesso.</li>
 <li><b>Cloche avanti</b>: ti accucci e vai più forte. In aria con <b>A</b>: front flip.</li>
 <li><b>Cloche indietro</b>: freni. In aria con <b>A</b>: back flip.</li>
 <li><b>D</b> (bottone destro, o spazio): tieni premuto per caricare, lascia per saltare.</li>
-<li><b>A</b> con la cloche al centro: prendi la tavola. Sul rail: boardslide.</li>
+<li><b>A</b> con la cloche al centro: prendi la tavola. Su rail, tronchi e cavi: boardslide.</li>
 </ul><p class="sub">Atterra dritto: se lasci A la rotazione si chiude da sola sul mezzo giro più vicino.</p></div>
-<button id="vai">Scendi</button></div>
+<button id="vai">Scendi</button><button id="daccapo" hidden>Ricomincia il gioco da Milano</button></div>
