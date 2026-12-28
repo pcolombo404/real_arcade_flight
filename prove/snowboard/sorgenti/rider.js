@@ -50,8 +50,8 @@ const RIDER=(()=>{
  {const v=mesh(new THREE.SphereGeometry(.115,10,8),C.pelle,testa);v.scale.set(1,1.08,1);v.position.y=.11;
   const ca=mesh(new THREE.SphereGeometry(.142,12,7,0,Math.PI*2,0,Math.PI*.58),C.casco,testa);ca.position.y=.13;ca.scale.set(1,1.02,1.08);
   const ri=mesh(new THREE.SphereGeometry(.1435,12,7,0,Math.PI*2,0,Math.PI*.58),M(0xd9483b),testa);ri.position.y=.131;ri.scale.set(.25,1.03,1.085);   // riga rossa al centro
-  const ma=mesh(new THREE.CylinderGeometry(.128,.128,.075,14,1,true,-Math.PI*.42,Math.PI*.84),C.cornice,testa);ma.position.set(0,.125,0);ma.rotation.y=Math.PI;ma.scale.set(1.05,1,1.08);
-  const le=mesh(new THREE.CylinderGeometry(.131,.131,.052,14,1,true,-Math.PI*.36,Math.PI*.72),C.lente,testa);le.position.set(0,.125,0);le.rotation.y=Math.PI;le.scale.set(1.05,1,1.08);
+  const ma=mesh(new THREE.CylinderGeometry(.15,.146,.085,14,1,true,-Math.PI*.42,Math.PI*.84),C.cornice,testa);ma.position.set(0,.125,0);ma.rotation.y=Math.PI;ma.scale.set(1.05,1,1.08);
+  const le=mesh(new THREE.CylinderGeometry(.154,.15,.058,14,1,true,-Math.PI*.36,Math.PI*.72),C.lente,testa);le.position.set(0,.125,0);le.rotation.y=Math.PI;le.scale.set(1.05,1,1.08);
   const ci=mesh(new THREE.CylinderGeometry(.146,.146,.03,14,1,true),C.cornice,testa);ci.position.y=.125;ci.scale.set(1,1,1.06);   // cinghia della maschera
   const ss2=mesh(new THREE.CylinderGeometry(.1,.11,.1,10),C.giallo,testa);ss2.position.y=.015}   // scaldacollo tirato su fino al mento
  // --- la posa ---
@@ -61,16 +61,16 @@ const RIDER=(()=>{
  function ik(a,b,L1,L2,pole){// due ossa: da a a b, il gomito/ginocchio va dalla parte di pole
   const d=b.clone().sub(a),n=Math.min(d.length(),L1+L2-.001),dir=d.normalize();const x=(L1*L1-L2*L2+n*n)/(2*n),h=Math.sqrt(Math.max(0,L1*L1-x*x));
   const p=pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();return {m:a.clone().add(dir.clone().multiplyScalar(x)).add(p.multiplyScalar(h)),b:a.clone().add(dir.multiplyScalar(n))}}
- const P={acc:0,inclina:0,presa:0,aria:0,frena:0,equil:0,t:0,braccia:0,caduto:0};
- function posa(dt){const p=P,c=p.acc,t=p.t;
+ const P={acc:0,inclina:0,presa:0,aria:0,frena:0,equil:0,t:0,braccia:0,caduto:0,sw:0,traverso:0};   // sw: 0 = piede sinistro avanti, 1 = piede destro avanti (si scia verso +z); traverso = quanto la tavola è girata col petto a valle
+ function posa(dt){const p=P,c=p.acc,t=p.t,sw=p.sw,verso=1-2*sw,mix=(a,b)=>a+(b-a)*sw;
   // bacino: si abbassa quando ti accucci o prendi la tavola, si sposta verso le punte o i talloni quando curvi
   const hy=.93-.3*c-.2*p.presa-.06*p.frena,hx=.05+p.inclina*.1-.1*p.frena+.04*p.presa;
   const H=v(hx,hy,.01);
   const anca=[H.clone().add(v(0,-.02,-.1)),H.clone().add(v(0,-.02,.1))];
-  for(let i=0;i<2;i++){const r=ik(anca[i],FOOT[i],.44,.43,v(1,0,i?.25:-.35));tra(coscia[i],anca[i],r.m);tra(stinco[i],r.m,r.b);gin[i].position.copy(r.m)}
+  for(let i=0;i<2;i++){const r=ik(anca[i],FOOT[i],.44,.43,v(1,0,i?mix(.25,.35):-mix(.35,.25)));tra(coscia[i],anca[i],r.m);tra(stinco[i],r.m,r.b);gin[i].position.copy(r.m)}
   bacino.position.copy(H);
   // busto: piegato in avanti (verso le punte) quando ti accucci, all'indietro quando freni
-  const pieg=.18+.42*c+.5*p.presa-.25*p.frena+p.inclina*.15,giro=.42-.2*p.presa;   // giro = spalle aperte verso la punta della tavola
+  const pieg=.18+.42*c+.5*p.presa-.25*p.frena+p.inclina*.15,giro=(.42-.2*p.presa)*(1-.5*p.traverso)*verso;   // giro = spalle aperte verso dove si va
   const dir=v(Math.sin(pieg),Math.cos(pieg),0).applyAxisAngle(UP,0);const T0=H.clone().add(v(0,.05,0)),T1=T0.clone().add(dir.clone().multiplyScalar(.46));
   tra(busto,T0,T1);petto.position.copy(T1).add(dir.clone().multiplyScalar(-.06));petto.quaternion.setFromAxisAngle(UP,giro);busto.rotateY(giro);
   tra(orlo,T0.clone().add(dir.clone().multiplyScalar(-.02)),T0.clone().add(dir.clone().multiplyScalar(.05)));
@@ -80,17 +80,19 @@ const RIDER=(()=>{
   tasca.forEach((o,i)=>{o.position.copy(T0).add(dir.clone().multiplyScalar(.14)).add(fr.clone().multiplyScalar(.172)).add(lat.clone().multiplyScalar(i?.1:-.1));o.quaternion.copy(busto.quaternion)});
   const N=T1.clone().add(dir.clone().multiplyScalar(.1));tra(collo,T1,N);
   cappuccio.position.copy(T1).add(fr.clone().multiplyScalar(-.13)).add(dir.clone().multiplyScalar(.04));cappuccio.quaternion.copy(busto.quaternion);
-  // testa: guarda avanti, verso la punta; in aria guarda giù verso l'atterraggio
-  testa.position.copy(N);testa.rotation.set(0,0,0);testa.rotateY(PI/2*.92-giro*.2);testa.rotateX(-.15+.25*p.aria+.2*c);testa.rotateZ(-pieg*.5);
+  // testa: guarda sempre dove si va, girando dalla parte del petto (punta, coda o di traverso); in aria guarda un po' giù verso l'atterraggio
+  testa.position.copy(N);testa.rotation.order='ZYX';testa.rotation.set(-.04-.18*p.aria,-mix(.12+p.traverso,PI-.12-p.traverso),-pieg*.35);
   // spalle e braccia
   const S=[T1.clone().add(lat.clone().multiplyScalar(-.21)).add(dir.clone().multiplyScalar(-.04)),T1.clone().add(lat.clone().multiplyScalar(.21)).add(dir.clone().multiplyScalar(-.04))];
   const ap=p.braccia,os=Math.sin(t*1.7)*.04;
-  const target=[S[0].clone().add(v(.12+.08*ap,-.38+.42*ap+os,-.24-.12*ap)),S[1].clone().add(v(.08,-.4+.35*ap-os,.26+.1*ap))];
+  // il braccio dalla parte dove si va sta più avanti e più alto; con l'altro piede avanti si scambiano
+  const av=[.12+.08*ap,-.38+.42*ap+os,.24+.12*ap],di=[.08,-.4+.35*ap-os,.26+.1*ap],m3=(a,b,z)=>v(mix(a[0],b[0]),mix(a[1],b[1]),z*mix(a[2],b[2]));
+  const target=[S[0].clone().add(m3(av,di,-1)),S[1].clone().add(m3(di,av,1))];
   // in equilibrio sul rail le braccia si allargano e ondeggiano
   if(p.equil){const e=p.equil;target[0].add(v(0,.25+.15*e,-.1));target[1].add(v(0,.25-.15*e,.1))}
   // presa: la mano dietro va sul bordo delle punte, tra i piedi
-  if(p.presa>0){target[1].lerp(v(.17,.09,.06),p.presa);target[0].lerp(S[0].clone().add(v(.15,.25,-.35)),p.presa)}
-  if(p.frena>0)target[0].add(v(-.05,.1*p.frena,-.1*p.frena));
+  if(p.presa>0)for(const i of [0,1]){const z=i?1:-1,tavola=v(.17,.09,.06*z),alto=S[i].clone().add(v(.15,.25,.35*z));target[i].lerp(i?tavola.lerp(alto,sw):alto.lerp(tavola,sw),p.presa)}
+  if(p.frena>0){target[0].add(v(-.05,.1,-.1).multiplyScalar(p.frena*(1-sw)));target[1].add(v(-.05,.1,.1).multiplyScalar(p.frena*sw))}
   for(let i=0;i<2;i++){const r=ik(S[i],target[i],.29,.27,v(-.4,-.5,i?.6:-.6));spalla[i].position.copy(S[i]);tra(braccio[i],S[i],r.m);gom[i].position.copy(r.m);
    const w=r.b.clone().sub(r.m).normalize();tra(avamb[i],r.m,r.b.clone().sub(w.clone().multiplyScalar(.04)));tra(polso[i],r.b.clone().sub(w.clone().multiplyScalar(.05)),r.b.clone().sub(w.clone().multiplyScalar(.01)));mano[i].position.copy(r.b).add(w.multiplyScalar(.04))}
  }
