@@ -39,6 +39,10 @@ dal 2026-12-28 vive qui. Struttura, build e pubblicazione: vedi README.md.
 - Cloche: telefono in orizzontale, due bottoni enormi per il timone, codice di 6 lettere + QR, WebRTC via
   PeerJS. Aperto da file usa `https://gioco.tuijo.app/cloche.html`.
 
+- Note allo schianto (`sorgenti/note/`, aereo e snowboard): sul sito spente di base, si accendono da ⚙ o con
+  `#note`, restano nel browser e paolo le copia e incolla in chat. Nell'artefatto con le note (il file di
+  `public/` pubblicato così com'è) finiscono nella collezione `schianti`, da leggere con db_list.
+
 ## In sospeso
 
 - Snowboard (`prove/snowboard/`): prova, pagina a parte `public/snowboard.html` fatta da build.sh e aperta da Impostazioni; in attesa del parere di paolo; se piace va dopo

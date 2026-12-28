@@ -4848,4 +4848,93 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tel').hidden){$('tel').h
 })();
 </script>
 <!-- ===== CLOCHE DAL TELEFONO: fine blocco ===== -->
+
+<!-- ===== NOTE ALLO SCHIANTO: inizio blocco (innestato da innesta_note.py) ===== -->
+<style>
+#nota{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;padding:12px;box-sizing:border-box;background:rgba(20,14,10,.45);z-index:60;font-family:Fredoka,Nunito,system-ui,sans-serif}
+#nota[hidden]{display:none}
+#nota .box{box-sizing:border-box;width:min(560px,100%);background:#fff7ec;color:#2a1d14;border-radius:22px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+#nota h2{margin:0 0 4px;font-size:28px;line-height:1.1}
+#nota p{margin:0 0 12px;font-size:16px;color:#6b5848}
+#nota textarea{width:100%;box-sizing:border-box;min-height:110px;border:2px solid #e8b48a;border-radius:14px;padding:12px;font:17px/1.4 Fredoka,Nunito,sans-serif;background:#fff;color:#2a1d14;resize:vertical}
+#nota textarea:focus{outline:3px solid #e8462e;outline-offset:1px}
+#nota .riga{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+#nota button{min-height:46px;border:0;border-radius:14px;padding:0 18px;font:600 17px Fredoka,Nunito,sans-serif;cursor:pointer}
+#nota .si{background:#e8462e;color:#fff}#nota .no{background:#f0dcc8;color:#2a1d14}
+#nota label{font-size:15px;color:#6b5848;display:flex;gap:6px;align-items:center}
+#nota [hidden],#menu #notaCopia[hidden]{display:none}
+#notaStato{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);max-width:92vw;background:rgba(42,29,20,.88);color:#fff;font:15px Fredoka,Nunito,sans-serif;padding:8px 16px;border-radius:12px;z-index:61;pointer-events:none;opacity:0;transition:opacity .3s}
+@media(max-height:480px){#nota{place-items:start center}#nota .box{padding:14px}#nota h2{font-size:22px}#nota textarea{min-height:60px}}
+</style>
+<div id="nota" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="notaTit">
+ <h2 id="notaTit">Che cosa cambio?</h2>
+ <p id="notaDove"></p>
+ <textarea id="notaTesto" aria-labelledby="notaTit" placeholder="Es. questo ponte è troppo basso, alzalo di 20 metri"></textarea>
+ <div class="riga"><button class="si" id="notaSalva">Salva e riparti</button><button class="no" id="notaSalta">Riparti senza nota</button></div>
+ <div class="riga"><label><input type="checkbox" id="notaSempre" checked> Chiedi a ogni schianto</label><button class="no" id="notaCopia2" hidden></button></div>
+</div></div>
+<div id="notaStato" role="status"></div>
+<script>
+{
+// Dove finiscono le note: nell'artefatto di Claude nel suo database (collezione "schianti", Claude le legge da lì);
+// sul sito, che non ha un database, restano in questo browser e si copiano con un pulsante per incollarle in chat.
+// Sul sito sono spente finché non si accendono dalle Impostazioni o aprendo la pagina con #note.
+const A=window.aereo,$=i=>document.getElementById(i),box=$('nota'),txt=$('notaTesto'),SNOW=!A.S,ARTEFATTO=!!(window.claude&&claude.use);
+let db=null,prima=true,qui=null,accese=ARTEFATTO,lista=[];
+const leggi=k=>{try{return localStorage.getItem(k)}catch(_){return null}},scrivi=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(_){return false}};
+const ricarica=()=>{try{const l=JSON.parse(leggi('aereo-note'));if(Array.isArray(l))lista=l}catch(_){}};ricarica();
+{const v=leggi('aereo-note-accese');if(v)accese=v==='si';if(location.hash==='#note'){accese=true;scrivi('aereo-note-accese','si')}}
+if(ARTEFATTO)claude.use('db').then(x=>{db=x}).catch(()=>{});
+const avviso=t=>{const s=$('notaStato');s.textContent=t;s.style.opacity=1;clearTimeout(avviso.k);avviso.k=setTimeout(()=>s.style.opacity=0,3500)};
+// nelle Impostazioni: accendi/spegni e copia
+const bA=document.createElement('button'),bC=document.createElement('button');bA.id='notaAccendi';bC.id='notaCopia';
+{const c=$('chiudi'),h=document.createElement('h3');h.textContent='Note';c.before(h,bA,bC)}
+function aggiorna(){bA.textContent='Note allo schianto: '+(accese?'accese':'spente');bA.setAttribute('aria-pressed',accese);$('notaSempre').checked=accese;
+ const n=lista.filter(x=>!x.copiata).length;for(const b of [bC,$('notaCopia2')]){b.hidden=!lista.length;b.textContent=n?(n===1?'Copia la nota da mandare':'Copia le '+n+' note da mandare'):'Copia di nuovo tutte le note'}}
+function accendi(v){accese=v;scrivi('aereo-note-accese',v?'si':'no');aggiorna()}
+bA.onclick=e=>{e.stopPropagation();accendi(!accese)};$('notaSempre').onchange=e=>accendi(e.target.checked);
+const riga=p=>`- ${p.testo}\n  [${p.tappa}${p.ostacolo?' · '+p.ostacolo+' n.'+p.n:''}${p.tratto?' · '+p.tratto+' n.'+p.nT:''} · ${p.motivo} · z ${p.z}, ${p.x==null?'di lato '+p.lato+' m':'x '+p.x}, ${p.quota==null?'altezza '+p.altezza:'a '+p.quota+' m da terra'} · ${p.vel} km/h]`;
+async function copia(e){e.stopPropagation();ricarica();const nuove=lista.filter(x=>!x.copiata),q=nuove.length?nuove:lista,t='Note dal gioco:\n'+q.map(riga).join('\n');
+ let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
+ if(ok){for(const x of q)x.copiata=true;scrivi('aereo-note',JSON.stringify(lista));aggiorna()}
+ avviso(ok?'Copiate: ora incollale in chat a Claude':'Il browser non me le fa copiare')}
+bC.onclick=$('notaCopia2').onclick=copia;
+
+// il punto dello schianto
+const tappa=d=>d<A.ZT()?'montagna':d<A.ZC()?'città':d<A.TM()?'campagna':d<A.ZU()?'traforo':'atterraggio';
+function alpi(z){const m=A.AL.m,T=[['bivio',3200,2500],['bivio',1300,650],['seggiovie',m.FUN.z+60,-560],['trampolino',m.TR.z+80,m.TR.z-60],['seggiovie',-700,m.FUN.z1-40],['ponti tibetani',m.PT.z1+120,m.PT.z2-40],['diga',m.DG.z+250,m.DG.z-60],['valanga e galleria',m.GA.z0+300,m.GA.z1-20],['aquile',m.AQ.z+200,m.AQ.z-60],['viadotto',m.VI.z+130,m.VI.z-60],['frana',m.FR.z+200,m.FR.z-80],['grotta',m.GR.z0+100,m.GR.z1-20],['pista del rifugio',m.PISTA.z0+300,m.PISTA.z1-600]].find(t=>z<=t[1]&&z>=t[2]);
+ const b=m.BUFERE.some(B=>z<B.z+250&&z>B.z-200);return 'Alpi'+(T?', '+T[0]:'')+(b?' (bufera)':'')}
+const quale=()=>SNOW?A.stato():A.AL&&A.AL.on?A.AL.m.S:A.VL&&A.VL.on?A.VL.m.S:A.S;
+const aTerra=()=>{const S=quale();return SNOW?S.stato==='caduto':A.VL&&A.VL.on?S.fase==='botto':S.caduto>0};
+function punto(){const S=quale(),z=S.pos.z,r=Math.round,p={z:r(z),altezza:r(S.pos.y)};
+ if(SNOW)return Object.assign(p,{d:r(-z),x:r(S.pos.x),tappa:'snowboard',motivo:$('trN').textContent.trim()||'Caduta',vel:r(Math.hypot(S.vel.x,S.vel.z)*3.6)});
+ if(A.VL.on)return Object.assign(p,{d:r(Math.abs(z)),lato:r(S.pos.x),tappa:'villaggio',motivo:(document.querySelector('#vmsg p')||{}).textContent||'Schianto',vel:r(S.V*3.6)});
+ p.motivo=$('tit').textContent;p.vel=r(S.v.length()*3.6);p.vento=S.wf>=.15||S.jf>=.15;
+ if(A.AL.on){const m=A.AL.m;return Object.assign(p,{d:r(m.INIZIO-z),lato:r(S.pos.x-m.cv(z)),quota:r(S.pos.y-m.quota(S.pos.x,z)),tappa:alpi(z)})}
+ const d=r(Math.abs(z)),B=A.barra(z),T=A.tratto(z);
+ Object.assign(p,{d,lato:r(S.pos.x-A.centro(z)),quota:r(S.pos.y-A.alt(S.pos.x,z)),tappa:tappa(d)});
+ if(B&&Math.abs(B.z-z)<120)Object.assign(p,{ostacolo:B.nome||'ostacolo',n:B.n,dOst:r(-B.z)});
+ if(T&&Math.abs(T.z-z)<160)Object.assign(p,{tratto:T.tipo,nT:T.n});return p}
+const pausa=v=>{(SNOW?A.stato():A.S).pausa=v};
+function apri(){try{qui=punto()}catch(e){console.error('note:',e);return}pausa(true);dispatchEvent(new Event('blur'));
+ $('notaDove').textContent=[qui.motivo,qui.tappa,(qui.d/1000).toLocaleString('it-IT',{maximumFractionDigits:1})+' km',qui.ostacolo,qui.quota==null?'':'a '+qui.quota+' m da terra'].filter(Boolean).join(' · ');
+ ricarica();txt.value='';aggiorna();box.hidden=false;setTimeout(()=>txt.focus(),30)}
+function chiudi(){box.hidden=true;qui=null;if(document.activeElement)document.activeElement.blur();dispatchEvent(new Event('blur')); // nessun tasto resta premuto
+ const S=quale();if(aTerra()){if(SNOW)S.caduta=Math.max(S.caduta,1.7);else if(A.VL.on)A.VL.avanti();else S.caduto=.05}pausa(false)} // si riparte subito
+function tieni(doc){ricarica();lista.push(doc);while(lista.length>300)lista.shift();const ok=scrivi('aereo-note',JSON.stringify(lista)),n=lista.filter(x=>!x.copiata).length;aggiorna();
+ avviso(ok?`Nota salvata qui nel browser (${n} da mandare): si copiano dalle Impostazioni`:'Il browser non salva: copia la nota dalle Impostazioni prima di chiudere')}
+async function salva(){const t=txt.value.trim(),p=qui;if(!p)return;chiudi();if(!t)return;
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),doc=Object.assign({testo:t,t:new Date().toISOString()},p);for(const k in doc)if(doc[k]===undefined)delete doc[k];
+ if(db)try{await db.doc('schianti/'+id).set(doc);avviso('Nota salvata');return}catch(e){}
+ tieni(doc)}
+$('notaSalva').onclick=salva;$('notaSalta').onclick=chiudi;
+for(const t of ['pointerdown','keyup'])box.addEventListener(t,e=>e.stopPropagation());
+let libero=true;box.addEventListener('keydown',e=>{e.stopPropagation();
+ if(e.repeat&&!libero){e.preventDefault();return}libero=true; // un tasto del volo ancora premuto allo schianto non scrive "aaaa"
+ if(e.key==='Escape'){e.preventDefault();chiudi()}else if(e.key==='Enter'&&!e.shiftKey&&e.target===txt&&!e.isComposing){e.preventDefault();salva()}});
+aggiorna();
+(function guarda(){let c=prima;try{c=aTerra()}catch(_){}if(c&&!prima&&accese&&box.hidden&&$('menu').hidden){libero=false;apri()}prima=c;requestAnimationFrame(guarda)})();
+}
+</script>
+<!-- ===== NOTE ALLO SCHIANTO: fine blocco ===== -->
 </body></html>

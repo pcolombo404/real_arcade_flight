@@ -1,7 +1,7 @@
 #!/bin/sh
 # Rifà il gioco pubblicabile in public/ (index.html = il gioco, cloche.html = la pagina del telefono,
 # snowboard.html = la discesa in snowboard).
-# Catena: game.js + head.html -> villaggio (extra) -> Alpi (seconda missione) -> three.js -> stile illustrato -> cloche.
+# Catena: game.js + head.html -> villaggio (extra) -> Alpi (seconda missione) -> three.js -> stile illustrato -> cloche -> note allo schianto.
 # Uso, dalla cartella della repo:  sh build.sh        Serve solo python3.
 set -e
 R=$(cd "$(dirname "$0")" && pwd)
@@ -25,6 +25,10 @@ cp "$R"/prove/snowboard/sorgenti/* "$S/gioco/three.js" "$W/snow/"
 python3 -I "$W/snow/build.py" "$W/snow" "$W/snow.html"
 mkdir "$W/fatto"
 python3 -I "$S/cloche/innesta_cloche.py" "$W/snow.html" "$W/fatto/snowboard.html"
+
+# le note allo schianto, in tutte e due le pagine (spente finché non si accendono: vedi README)
+python3 -I "$S/note/innesta_note.py" "$W/index.html"
+python3 -I "$S/note/innesta_note.py" "$W/fatto/snowboard.html"
 
 mkdir -p "$R/public"
 cp "$W/index.html" "$W/cloche.html" "$W/fatto/snowboard.html" "$R/public/"
