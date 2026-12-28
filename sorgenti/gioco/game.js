@@ -256,8 +256,9 @@ function blocco(k,tau){const u=tau-k.rit;bst.x=0;bst.s=1;if(k.v){if(u<=0){bst.y=
  const f=u>0&&k.dy>0?Math.min(k.dy,4.905*u*u):0;bst.k=k.dy>0?f/k.dy:0;bst.y=k.y-f;bst.z=k.dz*bst.k;return bst}
 // MURO CON LA DINAMITE: da parete a parete e fino in cima. In un punto a caso ci sono i candelotti: quando arrivi esplodono e lasciano un buco tondo.
 // Il muro è fatto di quattro lastre grandi attorno a un quadrato di blocchi da 8 metri; i blocchi dentro il cerchio saltano via.
+// Se subito prima c'è un varco col vento, i candelotti stanno dalla parte dove il vento ti spinge (richiesta di paolo).
 // cat: la catapulta che sta prima del muro. Invece della dinamite, lei tira un masso nel punto giusto.
-function muroBum(B,r1,r2,r3,cat){r1=(r1+PARTITA*7.31+B.n*.37)%1;r3=(r3+PARTITA*3.77+B.n*.61)%1;const ci=citta(B.z)>.5,xL=B.c-B.bl-34,xR=B.c+B.br+34,yT=orlo(B.z)+15,R=ci?10+3*r2:17+4*r2,mg=ci?R+2:24,hx=B.c-B.bl+mg+Math.max(0,B.bl+B.br-2*mg)*r1,hy=ci?R+5+Math.max(0,yT-2*R-14)*r3:R+16+Math.max(0,yT-2*R-70)*r3,N=Math.ceil((2*R+14)/8),X0=hx-N*4,X1=hx+N*4,Y0=hy-N*4,Y1=hy+N*4,HZ=6,rit=cat?2.3:2.1;
+function muroBum(B,r1,r2,r3,cat){r1=(r1+PARTITA*7.31+B.n*.37)%1;const Tv=tratto(B.z-Math.sign(B.z)*C.passoArchi/2);if(Tv&&Tv.tipo==='vento')r1=Tv.l<0?.8+.2*r1:.2*r1;r3=(r3+PARTITA*3.77+B.n*.61)%1;const ci=citta(B.z)>.5,xL=B.c-B.bl-34,xR=B.c+B.br+34,yT=orlo(B.z)+15,R=ci?10+3*r2:17+4*r2,mg=ci?R+2:24,hx=B.c-B.bl+mg+Math.max(0,B.bl+B.br-2*mg)*r1,hy=ci?R+5+Math.max(0,yT-2*R-14)*r3:R+16+Math.max(0,yT-2*R-70)*r3,N=Math.ceil((2*R+14)/8),X0=hx-N*4,X1=hx+N*4,Y0=hy-N*4,Y1=hy+N*4,HZ=6,rit=cat?2.3:2.1;
  B.cr={bl:[],foro:{x:hx,y:hy,r:R,rit,cat:cat||null,fatto:0}};const L=(x0,x1,y0,y1)=>{if(x1-x0>.5&&y1-y0>.5)B.cr.bl.push({x:(x0+x1)/2,y:(y0+y1)/2,hx:(x1-x0)/2,hy:(y1-y0)/2,hz:HZ,dy:0,rit:0,dz:0,rz:0})};
  L(xL,X0,0,yT);L(X1,xR,0,yT);L(X0,X1,0,Y0);L(X0,X1,Y1,yT);
  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=X0+8*(i+.5),y=Y0+8*(j+.5),dx=x-hx,dy=y-hy,d=Math.hypot(dx,dy),k={x,y,hx:4,hy:4,hz:HZ,dy:0,rit:0,dz:0,rz:0};
