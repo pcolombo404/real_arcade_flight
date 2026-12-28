@@ -1,0 +1,15 @@
+Discesa in snowboard, l'ultimo quadro del gioco: dal rifugio delle Alpi a piazza Duomo, ~3,4 km, ~3'20".
+Pagina a parte (public/snowboard.html): si carica dopo l'atterraggio al rifugio (sorgenti/alpi) o dalle Impostazioni. Il tempo di volo arriva con sessionStorage 'volo-finito'.
+- pista.js = stile illustrato, pista (PEND = pendenza a tratti, CENTRO = curve, BK = sopraelevazione, SALTI, quota(x,z)), neve, alberi, reti, rifugio, striscioni. TRATTI/accendi(s) = si disegna solo quello che è vicino.
+- ostacoli.js = tutto quello su cui si scivola (RAIL, TIPI: box, tubo, corrimano, muretto, tronco, cavo), i tronchi che cadono (TRONCHI), le due seggiovie.
+- citta.js = Milano: palazzi col kit Quaternius, Duomo, tram, transenne, gente, luminarie, albero, coriandoli. build.py prende kit e Duomo da sorgenti/gioco/game.js.
+- rider.js = lo snowboarder (piedi fermi, ginocchia e gomiti con IK) e la tavola. RIDER.P = parametri della posa.
+- gioco.js = fisica (neve, aria, rail, cadute), OSTACOLI (piloni e tram), SEZ (pezzi della discesa e ripartenze), trick e punti, telecamera, HUD, menu. Nomi drag, ped, S, missione, parti, apriMenu, window.aereo={ servono a innesta_cloche.py.
+- aereo_steam.js = l'aereo parcheggiato. three.js è quello di sorgenti/gioco/.
+- Build: sh build.sh dalla radice della repo (monta la pagina e ci mette la cloche e le note).
+- Prove: ?prova=1 ferma il disegno, window.prova (giro, foto, vista, metti, pilota, cmd=[x,y,A,D]); ?auto=1 pilota automatico.
+  Provare sempre anche un salto senza il bottone A, sulla pagina già montata (una funzione delle note una volta ne copriva una del gioco).
+Comandi: cloche di lato curvi, avanti ti accucci, indietro freni; D tieni e lascia = salto caricato; A in aria + cloche = giri/front flip/back flip, A al centro = presa; A sul rail = boardslide.
+Lasciando A la rotazione si chiude da sola sul mezzo giro più vicino nel verso in cui giri. Atterraggio storto oltre ~45° (giro) o ~50° (flip) = caduta e si riparte.
+Rail: il segno dell'equilibrio va dove spingi la cloche. Se lo perdi scivoli giù di lato e continui (niente caduta), senza i punti del rail e la combo.
+Si scia in tutti e due i lati (paolo non vuole che si raddrizzi da solo): dopo un 180 S.spin resta a 180° e la posa si specchia (RIDER.P.sw): testa, spalle e braccia verso dove si va. Freno e boardslide sempre col petto a valle; inclinazione e flip rispetto alla direzione di marcia.
