@@ -8,7 +8,7 @@ dentro il progetto Firebase di TuyJo (`youandme-b3b4c`) ma separato dal sito tui
 
 | Cartella | Cosa c'è |
 |---|---|
-| `public/` | La versione pubblicabile: `index.html` (il gioco) e `cloche.html` (la pagina del telefono). Si rifà con `build.sh`, non si tocca a mano. |
+| `public/` | La versione pubblicabile: `index.html` (il gioco) e `cloche.html` (la pagina del telefono), `snowboard.html` (la discesa in snowboard). Si rifà con `build.sh`, non si tocca a mano. |
 | `sorgenti/gioco/` | `game.js` (il gioco: decollo, montagna, città, traforo, atterraggio), `head.html`, `three.js` r128, `illustra_gioco.py` (stile illustrato), `fredoka.woff2`. |
 | `sorgenti/alpi/` | Seconda missione, le Alpi d'inverno. Si cambia qui, non in game.js (vedi `LEGGIMI.txt`). `prove/` = scene di prova delle proposte. |
 | `sorgenti/villaggio/` | Quadro extra "villaggio del mago" (solo da Impostazioni). Si cambia qui (vedi `LEGGIMI.txt`). |
@@ -17,7 +17,7 @@ dentro il progetto Firebase di TuyJo (`youandme-b3b4c`) ma separato dal sito tui
 | `strumenti/editor/` | Lavagna del percorso (`index.html`), `estrai.js` (legge il percorso dal gioco con Playwright), `innesta_note.py` (versione con le note allo schianto) e l'archivio delle modifiche già applicate. |
 | `strumenti/ritocchi-gia-applicati/` | Script di grafica e della città già applicati ai sorgenti: tenuti come storia, **non rilanciarli**. |
 | `strumenti/pubblica/` | Script che collega GitHub a Firebase per la pubblicazione automatica (una volta sola). |
-| `prove/snowboard/` | Discesa in snowboard, prova a parte non ancora nel gioco (vedi `LEGGIMI.txt`). |
+| `prove/snowboard/` | Discesa in snowboard, prova: pagina a parte (`public/snowboard.html`), si apre da Impostazioni; non è nella missione (vedi `LEGGIMI.txt`). |
 
 ## Rifare il gioco
 
