@@ -4875,7 +4875,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tel').hidden){$('tel').h
 </div></div>
 <div id="notaStato" role="status"></div>
 <script>
-{
+(()=>{ // chiuso in una funzione: in un blocco semplice le function (chiudi, apri...) coprirebbero quelle del gioco con lo stesso nome
 // Dove finiscono le note: nell'artefatto di Claude nel suo database (collezione "schianti", Claude le legge da lì);
 // sul sito, che non ha un database, restano in questo browser e si copiano con un pulsante per incollarle in chat.
 // Sul sito sono spente finché non si accendono dalle Impostazioni o aprendo la pagina con #note.
@@ -4934,7 +4934,7 @@ let libero=true;box.addEventListener('keydown',e=>{e.stopPropagation();
  if(e.key==='Escape'){e.preventDefault();chiudi()}else if(e.key==='Enter'&&!e.shiftKey&&e.target===txt&&!e.isComposing){e.preventDefault();salva()}});
 aggiorna();
 (function guarda(){let c=prima;try{c=aTerra()}catch(_){}if(c&&!prima&&accese&&box.hidden&&$('menu').hidden){libero=false;apri()}prima=c;requestAnimationFrame(guarda)})();
-}
+})();
 </script>
 <!-- ===== NOTE ALLO SCHIANTO: fine blocco ===== -->
 </body></html>
