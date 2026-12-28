@@ -9,3 +9,4 @@ Discesa in snowboard (prova a parte, 2026-12-27). Dopo l'atterraggio al rifugio 
 Comandi: cloche di lato curvi, avanti ti accucci, indietro freni; D tieni e lascia = salto caricato; A in aria + cloche = giri/front flip/back flip, A al centro = presa; A sul rail = boardslide.
 Lasciando A la rotazione si chiude da sola sul mezzo giro più vicino nel verso in cui giri. Atterraggio storto oltre ~45° (giro) o ~50° (flip) = caduta e si riparte.
 Rail: il segno dell'equilibrio va dove spingi la cloche. Se lo perdi scivoli giù di lato e continui (niente caduta), senza i punti del rail e la combo.
+Atterrando girato di mezzo giro la tavola finisce il giro sulla neve (raddrizza()) e si torna a guardare avanti; il corpo si inclina rispetto alla direzione di marcia.
