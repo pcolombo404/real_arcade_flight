@@ -63,6 +63,7 @@ kbd{font:inherit;font-weight:600;background:rgba(59,42,42,.1);color:var(--ink);b
 #pd button small{display:block;font-size:13px;font-weight:500;opacity:.8}
 #msg ul{margin:6px 0 4px;padding-left:20px}#msg li{margin:3px 0}
 #vai{display:block;width:100%;font:600 20px Fredoka,sans-serif;color:#fff;background:var(--red);border:0;border-radius:16px;min-height:52px;margin-top:14px;cursor:pointer}
+#auto{display:block;width:100%;font:600 20px Fredoka,sans-serif;color:#fff;background:var(--red);border:0;border-radius:16px;min-height:52px;margin-top:14px;cursor:pointer}#auto:not([hidden])~#vai{color:var(--ink);background:#fff;border:2px solid var(--line);font-size:18px;min-height:48px;margin-top:10px}
 #daccapo{display:block;width:100%;font:600 18px Fredoka,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:16px;min-height:48px;margin-top:10px;cursor:pointer}
 .da{display:grid;grid-template-columns:1fr 1fr;gap:8px}#liv{pointer-events:none}
 @media(max-width:760px){#liv{top:76px}#combo{top:auto;bottom:170px;left:auto;right:16px}#trick{top:130px}#eq{bottom:190px}#dati{gap:10px;padding:8px 12px}#dati b{font-size:22px;min-width:0}}
@@ -87,7 +88,7 @@ kbd{font:inherit;font-weight:600;background:rgba(59,42,42,.1);color:var(--ink);b
 <li><b>A</b> con la cloche al centro: prendi la tavola. Su rail, tronchi e cavi: boardslide.</li>
 <li>Da un rail salta con la <b>cloche di lato</b> per passare a quello vicino.</li>
 </ul><p class="sub">Atterra dritto: se lasci A la rotazione si chiude da sola sul mezzo giro più vicino.</p></div>
-<button id="vai">Scendi</button><button id="daccapo" hidden>Ricomincia il gioco da Milano</button></div>
+<button id="auto" hidden onclick="event.stopPropagation();location.href='barcellona.html'">Sali in macchina</button><button id="vai">Scendi</button><button id="daccapo" hidden>Ricomincia il gioco da Milano</button></div>
 <script>
 /* three.js r128, Copyright 2010-2021 Three.js Authors, licenza MIT, https://threejs.org - incorporata nel file */
 /**
@@ -1001,7 +1002,7 @@ function arrivo(){S.finito=true;S.stato='arrivo';CORIANDOLI.via(V3(cx(FINE+20),q
  try{rec=+localStorage.getItem('snowboard-record')||0;if(intera&&S.punti>rec)localStorage.setItem('snowboard-record',S.punti)}catch(_){}
  const t=S.tempo;setTimeout(()=>{if(!S.finito)return;$('msgT').textContent=VOLO||intera?'Hai finito il gioco!':'Arrivo!';
   $('msgP').innerHTML='Sei in plaça Catalunya: da Milano a Barcellona, passando per le Alpi.<br><b>'+S.punti+'</b> punti in '+minuti(t)+(VOLO?'<br>In volo: '+minuti(VOLO.tempo)+', urti '+VOLO.urti:'')+(!intera?'':S.punti>rec&&rec?'<br>Nuovo record!':rec?'<br>Il tuo record: '+rec:'');
-  $('vai').textContent='Rifai la discesa';$('daccapo').hidden=false;$('istr').hidden=true;$('msg').hidden=false},3200)}
+  $('vai').textContent='Rifai la discesa';$('daccapo').hidden=false;$('auto').hidden=false;$('istr').hidden=true;$('msg').hidden=false},3200)}
 
 // ---------- il corpo, la tavola, la telecamera ----------
 const lookT=V3();

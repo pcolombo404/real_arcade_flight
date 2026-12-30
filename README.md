@@ -11,6 +11,7 @@ dentro il progetto Firebase di TuyJo (`youandme-b3b4c`) ma separato dal sito tui
 | `public/` | La versione pubblicabile: `index.html` (il gioco) e `cloche.html` (la pagina del telefono), `snowboard.html` (la discesa in snowboard). Si rifà con `build.sh`, non si tocca a mano. |
 | `sorgenti/gioco/` | `game.js` (il gioco: decollo, montagna, città, traforo, atterraggio), `head.html`, `three.js` r128, `illustra_gioco.py` (stile illustrato), `fredoka.woff2`. |
 | `sorgenti/alpi/` | Seconda missione, le Alpi d'inverno. Si cambia qui, non in game.js (vedi `LEGGIMI.txt`). `prove/` = scene di prova delle proposte. |
+| `sorgenti/barcellona/` | In macchina per Barcellona: pagina a parte (`public/barcellona.html`), con la mappa vera della città (vedi `LEGGIMI.txt`). |
 | `sorgenti/villaggio/` | Quadro extra "villaggio del mago" (solo da Impostazioni). Si cambia qui (vedi `LEGGIMI.txt`). |
 | `sorgenti/cloche/` | Telefono come cloche (PeerJS + QR): `innesta_cloche.py` e i pezzi che innesta. |
 | `sorgenti/note/` | Note allo schianto, per aereo e snowboard: il gioco si ferma e chiede cosa cambiare. Sul sito si accendono da Impostazioni o aprendo la pagina con `#note`; restano nel browser e si copiano con un pulsante. Nell'artefatto "Gioco dell'aereo con le note" vanno nel suo database (collezione `schianti`). |

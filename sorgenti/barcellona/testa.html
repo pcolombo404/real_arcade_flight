@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>In macchina per Barcellona</title>
+<meta name="claude:search" content="Gioco 3D nel browser in stile illustrato: si guida una piccola sportiva rossa per le strade vere di Barcellona, dalla mappa di OpenStreetMap, con traffico, taxi gialli e neri, derapate col freno a mano e salti sopra le macchine. Frecce per guidare, D freno a mano, A salto, o la cloche sullo schermo o col telefono.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@@FONT@@</style>
+<style>@@CSS@@
+#dati span{white-space:nowrap}
+#trick{top:92px;left:50%;transform:translateX(-50%);text-align:center;padding:10px 22px;white-space:nowrap;pointer-events:none}
+#trick b{display:block;font-size:26px;font-weight:600;line-height:1.1}#trick span{color:var(--red);font-weight:600;font-size:17px}
+#trick.vai{animation:tr .3s ease-out}@keyframes tr{from{transform:translateX(-50%) scale(.7);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+#via{top:16px;left:50%;transform:translateX(-50%);background:#fbfaf5;border:3px solid #1f3f7a;color:#1f3f7a;border-radius:10px;font:600 20px Fredoka,sans-serif;padding:6px 18px;max-width:min(46vw,460px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+#mappa{right:16px;top:80px;padding:5px;border-radius:50%;pointer-events:none;line-height:0}#carta{position:static;width:190px;height:190px;border-radius:50%}
+#pd button small{display:block;font-size:13px;font-weight:500;opacity:.8}
+#msg ul{margin:6px 0 4px;padding-left:20px}#msg li{margin:3px 0}
+#vai{display:block;width:100%;font:600 20px Fredoka,sans-serif;color:#fff;background:var(--red);border:0;border-radius:16px;min-height:52px;margin-top:14px;cursor:pointer}
+#da{display:grid;grid-template-columns:1fr 1fr;gap:8px}#da button{padding:4px 10px;font-size:16px;line-height:1.15}
+#osm{left:50%;bottom:4px;transform:translateX(-50%);position:absolute;font-size:11px;color:#3b2a2a;background:rgba(255,246,236,.7);padding:1px 8px;border-radius:8px;white-space:nowrap}#osm a{color:inherit}
+@media(max-width:760px){#via{top:80px;left:16px;transform:none;font-size:16px;padding:5px 12px;max-width:52vw}#carta{width:118px;height:118px}#dati{gap:12px;padding:8px 12px}#dati b{font-size:22px;min-width:0}#trick{top:150px}#trick b{font-size:21px}#osm{font-size:10px}}
+@media(max-height:480px){#carta{width:112px;height:112px}#via{font-size:16px;top:74px;left:16px;transform:none}}
+</style>
+</head><body>
+<div id="vign"></div>
+<div id="dati" class="p"><span><b id="vel">0</b> km/h</span><span><b id="sal" style="min-width:0">0</b> auto saltate</span></div>
+<div id="via" class="p">Barcelona</div>
+<div id="mappa" class="p"><canvas id="carta" width="380" height="380"></canvas></div>
+<div id="trick" class="p" hidden><b id="trN"></b><span id="trP"></span></div>
+<button id="imp" class="p" aria-label="Impostazioni">⚙</button>
+<div id="cl" class="p"><div id="pad"><div id="pomo"></div></div><div class="t">Guida</div></div>
+<div id="pd" class="p"><button id="ps">A<small>Salto</small></button><button id="pdx">D<small>Freno a mano</small></button></div>
+<div id="osm">Mappa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, Overture Maps, IGN España</div>
+<div id="menu" class="p" hidden><h2>Pausa</h2><button id="strada">Rimettimi in strada (R)</button><h3>Portami a</h3><div id="da"></div><button id="suoni">Suoni: accesi</button><button id="aereo" onclick="event.stopPropagation();location.href='index.html'">Torna all'aereo</button><button id="chiudi">Continua</button></div>
+<div id="msg" class="p"><h1>In macchina per Barcellona</h1><p>Le strade sono quelle vere: gira dove vuoi.</p>
+<div id="istr"><ul>
+<li><kbd>↑</kbd> acceleri, <kbd>↓</kbd> freni e vai indietro</li>
+<li><kbd>←</kbd> <kbd>→</kbd> sterzi</li>
+<li><kbd>D</kbd> freno a mano, per derapare</li>
+<li><kbd>A</kbd> salti: con un po' di velocità passi sopra una macchina</li>
+<li><kbd>R</kbd> ti rimette in strada, <kbd>Esc</kbd> apre le Impostazioni</li>
+</ul></div>
+<button id="vai">Metti in moto</button></div>

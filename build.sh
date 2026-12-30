@@ -1,6 +1,6 @@
 #!/bin/sh
 # Rifà il gioco pubblicabile in public/ (index.html = il gioco, cloche.html = la pagina del telefono,
-# snowboard.html = la discesa in snowboard).
+# snowboard.html = la discesa in snowboard, barcellona.html = in macchina per Barcellona).
 # Catena: game.js + head.html -> villaggio (extra) -> Alpi (seconda missione) -> three.js -> stile illustrato -> cloche -> note allo schianto.
 # Uso, dalla cartella della repo:  sh build.sh        Serve solo python3.
 set -e
@@ -26,10 +26,14 @@ python3 -I "$W/snow/build.py" "$W/snow" "$S/gioco/game.js" "$W/snow.html"
 mkdir "$W/fatto"
 python3 -I "$S/cloche/innesta_cloche.py" "$W/snow.html" "$W/fatto/snowboard.html"
 
+# in macchina per Barcellona: pagina a parte, si apre dalla fine dello snowboard o dalle Impostazioni
+python3 -I "$S/barcellona/build.py" "$S/barcellona" "$S/snowboard" "$S/gioco" "$W/auto.html"
+python3 -I "$S/cloche/innesta_cloche.py" "$W/auto.html" "$W/fatto/barcellona.html"
+
 # le note allo schianto, in tutte e due le pagine (spente finché non si accendono: vedi README)
 python3 -I "$S/note/innesta_note.py" "$W/index.html"
 python3 -I "$S/note/innesta_note.py" "$W/fatto/snowboard.html"
 
 mkdir -p "$R/public"
-cp "$W/index.html" "$W/cloche.html" "$W/fatto/snowboard.html" "$R/public/"
-echo "fatto: public/index.html ($(wc -c < "$R/public/index.html") byte) public/cloche.html e public/snowboard.html"
+cp "$W/index.html" "$W/cloche.html" "$W/fatto/snowboard.html" "$W/fatto/barcellona.html" "$R/public/"
+echo "fatto: public/index.html ($(wc -c < "$R/public/index.html") byte) public/cloche.html public/snowboard.html e public/barcellona.html"

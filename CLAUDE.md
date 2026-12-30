@@ -39,6 +39,9 @@ dal 2026-12-28 vive qui. Struttura, build e pubblicazione: vedi README.md.
   grotta di ghiaccio/transfer), poi Barcellona: la Rambla (autobus da saltare, tetti dei chioschi da scivolare) e arrivo in
   plaça Catalunya, fine del gioco. paolo ha voluto Barcellona al posto di Milano (2026-12-28).
   I palazzi e le torri li prende build.py da `sorgenti/gioco/game.js` (se lì si rinominano, la build si ferma e lo dice).
+- In macchina per Barcellona (`sorgenti/barcellona/`, pagina a parte `public/barcellona.html`, chiesta da paolo il 2026-12-30): si apre dal
+  bottone "Sali in macchina" alla fine dello snowboard o dalle Impostazioni dell'aereo. Strade, palazzi e alberi veri (OpenStreetMap), traffico,
+  auto parcheggiate. Frecce = guida, D = freno a mano, A = salto (sopra un'auto dai 45 km/h). Giro libero, senza missione. Città piatta, senza neve.
 - Impostazioni (⚙ o Esc): ricomincia o salta a un quadro; hangar con Steam, Pizza, Tabakkata
   (localStorage `aereo-scelto`); schermo intero (F). Extra: villaggio del mago (non nella missione: paolo
   non lo vuole lì).
