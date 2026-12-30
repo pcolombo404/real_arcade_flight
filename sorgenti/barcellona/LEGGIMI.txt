@@ -1,0 +1,12 @@
+In macchina per Barcellona: si guida una piccola sportiva rossa per le strade vere della città. Pagina a parte: public/barcellona.html.
+- mappa.json = la mappa compatta (5,2 x 5,5 km, da plaça d'Espanya al Poblenou, dal mare a Gràcia). La fa mappa/fai_mappa.py; non si tocca a mano.
+  Per rifarla (servono pyarrow, shapely 2, numpy): in una cartella vuota `python3 -I mappa/scarica.py` (da Overture Maps, ~8 minuti; dentro c'è la versione, R=),
+  poi `python3 -I mappa/fai_mappa.py <cartella> mappa.json` (~2 minuti). Dati ODbL: il credito a OpenStreetMap in basso nella pagina deve restare.
+  Formato di b (base64): numeri a lunghezza variabile, passo 0,2 m. Per ogni riquadro di 250 m: marciapiedi, verde, sabbia, acqua (poligoni), strade solo dove c'è acqua,
+  palazzi (altezza, muri col tipo: 0 nascosto, 1 cieco, 2 cortile, 3 sulla strada), alberi; poi incroci e strade (larghezza, classe 0-6, senso unico, nome).
+- citta.js = legge la mappa, disegna le trame delle facciate (PILA), costruisce i riquadri vicini (costruisci/giroCitta), urti (MURI, TRONCHI), suolo(x,z), colline e mare.
+- luoghi.js = Sagrada Família, Arc de Triomf, Colombo, torri, cattedrale, plaça d'Espanya. Le torri Glòries/Mapfre/Arts le prende build.py da game.js.
+- auto.js = i modelli delle macchine (profilo di lato estruso) e la tua (MIA). traffico.js = traffico (sensi unici veri), urti coi muri, auto in sosta.
+- gioco.js = guida (passo), salto, telecamera, cartina, suoni, PARTENZE (i posti del menu), alleggerisci() per i dispositivi lenti.
+- Stile, cielo e luce vengono da sorgenti/snowboard/pista.js. three.js r128: non usare lo stesso materiale per copie tinte e non tinte (COLV/COLT).
+- Prove: ?prova=1 ferma il disegno; window.prova (vaiA, giro, foto, cmd=[x,y,A,D]).

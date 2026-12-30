@@ -176,7 +176,7 @@ function arrivo(){S.finito=true;S.stato='arrivo';CORIANDOLI.via(V3(cx(FINE+20),q
  try{rec=+localStorage.getItem('snowboard-record')||0;if(intera&&S.punti>rec)localStorage.setItem('snowboard-record',S.punti)}catch(_){}
  const t=S.tempo;setTimeout(()=>{if(!S.finito)return;$('msgT').textContent=VOLO||intera?'Hai finito il gioco!':'Arrivo!';
   $('msgP').innerHTML='Sei in plaça Catalunya: da Milano a Barcellona, passando per le Alpi.<br><b>'+S.punti+'</b> punti in '+minuti(t)+(VOLO?'<br>In volo: '+minuti(VOLO.tempo)+', urti '+VOLO.urti:'')+(!intera?'':S.punti>rec&&rec?'<br>Nuovo record!':rec?'<br>Il tuo record: '+rec:'');
-  $('vai').textContent='Rifai la discesa';$('daccapo').hidden=false;$('istr').hidden=true;$('msg').hidden=false},3200)}
+  $('vai').textContent='Rifai la discesa';$('daccapo').hidden=false;$('auto').hidden=false;$('istr').hidden=true;$('msg').hidden=false},3200)}
 
 // ---------- il corpo, la tavola, la telecamera ----------
 const lookT=V3();
